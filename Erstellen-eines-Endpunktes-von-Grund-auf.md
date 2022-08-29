@@ -206,7 +206,7 @@ oder ergänzen alternativ die Projektdatei um den Eintrag:
 > Hinweis: Die neuere Implementierung des Sql-Server-Trabsports basiert auf dem 'Microsoft.Data.SqlClient'. Es existiert auch eine Implementierung basierend auf System.Data.SqlClient.  Wir entscheiden uns hier aber für die neuere Implementierung und somit für das Paket 'NServiceBus.Transpoprt.SqlServer'.
 
 #### Verwendung und Konfiguration des Sql-Server-Transports
-Dazu tauschen wir die Zeilen für die Verwendung des Learning-Transports durch folgende Zeile aus:
+Dazu tauschen wir die Zeilen für die Verwendung des Learning-Transports durch folgende Zeilen aus:
 ````csharp
 var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100";
 
