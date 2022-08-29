@@ -19,3 +19,16 @@ dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
 ````
 ### 3. Anpassen des Zielframeworks in der Projektdatei
 Als TargetFramework legen wir 'net60' fest.
+
+## Abarbeiten der TODOs
+### 1. TODO: consider moving common endpoint configuration into a shared project
+### 2. TODO: give the endpoint an appropriate name
+### 3. TODO: ensure the most appropriate serializer is chosen
+### 4. TODO: choose a durable transport for production
+### 5. TODO: choose a durable persistence for production
+### 6. TODO: create a script for deployment to production
+### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
+### 8. TODO: replace the license.xml file with your license file
+### 9. TODO: decide if stopping the endpoint and exiting the process is the best response to a critical error
+### 10. TODO: decide what kind of last resort logging is necessary & TODO: when using an external logging framework it is important to flush any pending entries prior to calling FailFast
+
