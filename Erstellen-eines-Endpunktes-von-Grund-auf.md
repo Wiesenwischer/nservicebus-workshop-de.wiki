@@ -244,9 +244,21 @@ oder ergänzen alternativ die Projektdatei um die Einträge:
 <PackageReference Include="newtonsoft.json" Version="13.0.1" />
 <PackageReference Include="NServiceBus.Persistence.Sql" Version="6.5.1" />
 ````
+Zudem ergänzen wir die using-Anweisungen in 'Program.cs' um den Eintrag:
+````csharp
+using Microsoft.Data.SqlClient;
+````
 
 Um den Sql-Server als Persistenz zu konfigurieren ergänzen wir die Konfigurationsschritte um folgende Zeilen:
 ````csharp
+var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+persistence.ConnectionBuilder(
+  connectionBuilder: () =>
+  {
+    return new SqlConnection(connection);
+  });
+  var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+  persistence.TablePrefix("");
 ````
 Und entfernen ebenfalls den entsprechenden ToDo-Eintrag.
 
