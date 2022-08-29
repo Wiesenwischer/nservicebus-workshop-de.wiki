@@ -39,6 +39,7 @@ Da unsere Lösung in den nachfolgenden Schritten um weitere Container-Lösungen 
 - Als Zielbetriebssystem 'Linux' wählen
 Danach ist das neu erstelle Projekt 'docker-compose' unser Startprojekt. Mittels F5 können somit alle relevanten Projekte mit angehängtem Debugger aus Visual Studio heraus gestartet werden.
 > Sollte das Projekt 'docker-compose' nicht als Startprojekt festgelegt sein, sollte dies jetzt über das Kontextmenü entsprechend neu festgelegt werden. Dazu das Kontextmenü auf dem Projekt 'docker-compose' aufrufen und 'Als Startprojekt festlegen' wählen.
+
 ## Abarbeiten der TODOs
 ### 1. TODO: consider moving common endpoint configuration into a shared project
 Dieses ToDo erinnert uns daran, darüber nachzudenken, die Konfigurationsanweisungen, die für alle unsere Endpunkte gleich sind in ein gemeinsames Projekt auszulagern. Da wir in diesem Workshop die notwendigen Schritte zur Konfiguration eines produktionsreifen Endpunkt erst einmal nach und nach erörtern und implementieren werden wir dieses TODO erst einmal so stehen lassen. Wir kommen darauf zu einem späteren Zeitpunkt zurück.
