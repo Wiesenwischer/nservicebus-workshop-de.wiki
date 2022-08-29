@@ -20,6 +20,11 @@ dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
 ### 3. Anpassen des Zielframeworks in der Projektdatei
 Als TargetFramework legen wir 'net60' fest.
 
+### 4. Hinzufügen der Docker-Unterstützung
+- Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf der Projektdatei 'NServiceBusEndpunkt' das Kontextmenü aufrufen und 
+'Hinzufügen\\Docker-Unterstützung...' wählen
+- Als Zielbetriebssystem 'Linux' wählen
+
 ## Abarbeiten der TODOs
 ### 1. TODO: consider moving common endpoint configuration into a shared project
 ### 2. TODO: give the endpoint an appropriate name
