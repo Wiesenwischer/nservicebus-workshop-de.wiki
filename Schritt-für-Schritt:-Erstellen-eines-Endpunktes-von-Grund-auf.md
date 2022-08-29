@@ -145,6 +145,19 @@ namespace NServiceBusEndpoint
 Dieses ToDo ist schnell erfüllt. Über das Template wird bereits der Newtonsoft-Serializer konfiguriert. Ohne diese Zeile würde standardmässig der XML-Serializer verwendet. Json ist aber in den meisten Fällen die bessere Wahl, so dass wir es hier bei Json (mittels Newtonsoft) belassen und nur das ToDo entfernen.
 
 ### 4. TODO: choose a durable transport for production
+Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastruktur bereits auf den SQL-Server setzen, bietet sich als Transport der 'SqlServerTransport' an. Wir werden unsere Endpunktkonfiguration deshalb entsprechend Schritt-für-Schritt für den Sql-Server vorbereiten.
+#### Hinzufügen des entsprechenden NuGet-Pakets
+
+Dazu geben wir der Package-Manager-Konsole folgenden Befehl ein:
+````
+install-package NServiceBus.Transport.SqlServer NServiceBusEndpoint
+````
+oder ergänzen alternativ die Projektdatei um den Eintrag:
+````csharp
+<PackageReference Include="NServiceBus.Transport.SqlServer" Version="6.3.4" />
+````
+> Hinweis: Die neuere Implementierung des Sql-Server-Trabsports basiert auf dem 'Microsoft.Data.SqlClient'. Es existiert auch eine Implementierung basierend auf System.Data.SqlClient.  Wir entscheiden uns hier aber für die neuere Implementierung und somit für das Paket 'NServiceBus.Transpoprt.SqlServer'.
+
 ### 5. TODO: choose a durable persistence for production
 ### 6. TODO: create a script for deployment to production
 ### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
