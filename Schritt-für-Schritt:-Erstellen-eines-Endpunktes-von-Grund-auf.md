@@ -10,7 +10,8 @@ dotnet new --install ParticularTemplates
 
 ## Erstellen einer Projektmappe und Anlegen des Projektes
 ### 1. Erstellen einer Projektmappe 'Microservices-Templates'
-Starten von Visual Studio und eine neue leere Projektmappe mit dem Namen 'Microservices-Templates' anlegen.
+- Erstellen eines Unterverzeichnisses 'src'. 
+- Starten von Visual Studio und eine neue leere Projektmappe mit dem Namen 'Microservices-Templates' anlegen.
 ### 2. Erstellen des Projektes für den Endpunkt und hinzufügen zur Projektmappe
 ````
 dotnet new nsbdockercontainer --name NServiceBusEndpoint
