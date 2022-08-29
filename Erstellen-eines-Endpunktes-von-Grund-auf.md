@@ -208,28 +208,16 @@ oder ergänzen alternativ die Projektdatei um den Eintrag:
 #### Verwendung und Konfiguration des Sql-Server-Transports
 Dazu tauschen wir die Zeilen für die Verwendung des Learning-Transports durch folgende Zeile aus:
 ````csharp
-var connection = @"Data Source=.\SqlExpress;Database=NsbSamplesSqlOutbox;Integrated Security=True;Max Pool Size=100";
+var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100";
 
 var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
 transport.ConnectionString(connection);
-transport.DefaultSchema("receiver");
-transport.UseSchemaForEndpoint("Samples.SqlOutbox.Sender", "sender");
+transport.DefaultSchema("dbo");
 transport.UseSchemaForQueue("error", "dbo");
 transport.UseSchemaForQueue("audit", "dbo");
 
-var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
-persistence.ConnectionBuilder(
-    connectionBuilder: () =>
-    {
-        return new SqlConnection(connection);
-    });
-var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
-dialect.Schema("receiver");
-persistence.TablePrefix("");
-
 var subscriptions = transport.SubscriptionSettings();
 subscriptions.DisableSubscriptionCache();
-
 subscriptions.SubscriptionTableName(
     tableName: "Subscriptions",
     schemaName: "dbo");
