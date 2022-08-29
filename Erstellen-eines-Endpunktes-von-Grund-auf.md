@@ -222,7 +222,34 @@ subscriptions.SubscriptionTableName(
     tableName: "Subscriptions",
     schemaName: "dbo");
 ````
+Jetzt entfernen wir noch den entsprechenden TODO-Eintrag.
 ### 5. TODO: choose a durable persistence for production
+Aus dem gleichen Grund wie für den Transport entscheiden wir uns als Persistenz ebenfalls den Sql-Server zu verwenden.
+In späteren Schritten werden wir u.a. Geschäftsdaten mittels EntityFramework lesen und schreiben.
+
+Um den SQL-Server als Persistenz zu verwenden müssen wir zunächst das entsprechende NuGet-Paket 'NServiceBus.Persiostence.Sql' referenzieren.
+
+Bevor wir jedoch das Paket für die Persistenz hinzufügen, stellen wir sicher, das für das Paket 'Newtonsoft.Json' die passende Version verwendet wird.
+Dazu referenzieren wir 'Newtonsoft.Json' direkt im Projekt.
+
+> Anmerkung: Dies ist notwendig, da die unterschiedlichen Pakete je nach Version eine unterschiedliche Version von 'Newtonsoft.Json' verwenden (können) 
+
+Dazu führen wir die folgenden Befehle in der Package-Manager-Konsole aus:
+````
+install-package Newtonsoft.Json NServiceBusEndpoint -version 13.0.1
+install-package NServiceBus.Persistence.Sql NServiceBusEndpoint -version 6.5.1
+````
+oder ergänzen alternativ die Projektdatei um die Einträge:
+````csharp
+<PackageReference Include="newtonsoft.json" Version="13.0.1" />
+<PackageReference Include="NServiceBus.Persistence.Sql" Version="6.5.1" />
+````
+
+Um den Sql-Server als Persistenz zu konfigurieren ergänzen wir die Konfigurationsschritte um folgende Zeilen:
+````csharp
+````
+Und entfernen ebenfalls den entsprechenden ToDo-Eintrag.
+
 ### 6. TODO: create a script for deployment to production
 ### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
 ### 8. TODO: replace the license.xml file with your license file
