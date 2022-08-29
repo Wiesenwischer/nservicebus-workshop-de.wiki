@@ -11,6 +11,4 @@
 
 ### Einrichten der Entwicklungsumgebung unter Windows
 
-- Als erstes sollte **Docker Desktop für Windows** installiert werden. Detaillierte Anweisungen sind auf der Herstellerseite verfügbar: <https://docs.docker.com/docker-for-windows/install/>
-
-- Danach kann mit der Einrichtung der eigentlichen Enwticklungsumgebung fortgefahren werden, siehe dazu [Einrichtung der Enwicklungsumgebung unter Windows](Einrichtung-der-Enwicklungsumgebung-unter-Windows).
+- Bevor mit der Erstellung eines Endpunktes begonnen werden kann sollte **Docker Desktop für Windows** installiert werden. Detaillierte Anweisungen sind auf der Herstellerseite verfügbar: <https://docs.docker.com/docker-for-windows/install/>
