@@ -16,4 +16,5 @@ dotnet new --install ParticularTemplates
 dotnet new nsbdockercontainer --name NServiceBusEndpoint
 dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
 ````
-
+3. Anpassen des Zielframeworks in der Projektdatei
+Als TargetFramework legen wir 'net60' fest.
