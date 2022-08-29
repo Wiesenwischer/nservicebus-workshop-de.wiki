@@ -8,5 +8,12 @@ Die Installation des Templates erfolgt über das folgende Kommando:
 dotnet new --install ParticularTemplates
 ````
 
-## Anlegen des Projektes
+## Erstellen einer Projektmappe und Anlegen des Projektes
+
+1. Erstellen einer Projektmappe 'Microservices-Templates'
+2. Erstellen des Projektes für den Endpunkt und hinzufügen zur Projektmappe
+````
+dotnet new nsbdockercontainer --name NServiceBusEndpoint
+dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
+````
 
