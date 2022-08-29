@@ -159,8 +159,40 @@ Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastru
 Wir ergänzen unsere Infrastruktur um einen Docker-Container, der eine Instanz des Sql-Servers für unsere Entwicklung bereitstellt.
 In einer späteren Produktionsumgebung sollte dieser durch eine entsprechende Hochverfügbarkeitslösung in der jeweiligen Infrastruktur bereitgestellt werden. Hierzu verwenden wir eine Verbindungszeichenfolge, die zur Laufzeit entsprechend konfiguriert werden kann.
 
+Um den Sql-Server zu unserer Docker-Infrastruktur hinzuzufügen fügen wir im Abschnitt 'services' folgenden Eintrag vor dem Eintrag 'nservicebusendpoint' ein:
+````yml
+  sqldb:
+    image: "mcr.microsoft.com/mssql/server"
+    environment:
+      SA_PASSWORD: "P@ssw0rd!#"
+      ACCEPT_EULA: "Y"
+````
 
+Zudem ergänzen wir den Eintrag 'nservicebusendpoint' um folgende Zeilen:
+````yml
+    depends_on:
+      - sqldb
+````
 
+Die komplette 'docker-compose.yml' sollte nun wie folgt aussehen:
+````yml
+version: '3.4'
+
+services:
+  sqldb:
+    image: "mcr.microsoft.com/mssql/server"
+    environment:
+      SA_PASSWORD: "P@ssw0rd!#"
+      ACCEPT_EULA: "Y"
+
+  nservicebusendpoint:
+    image: ${DOCKER_REGISTRY-}nservicebusendpoint
+    build:
+      context: .
+      dockerfile: NServiceBusEndpoint/Dockerfile
+    depends_on:
+      - sqldb
+````
 #### Hinzufügen des entsprechenden NuGet-Pakets
 
 Dazu geben wir der Package-Manager-Konsole folgenden Befehl ein:
