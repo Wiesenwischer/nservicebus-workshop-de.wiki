@@ -20,8 +20,8 @@ dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
 ### 3. Anpassen des Zielframeworks in der Projektdatei
 Als TargetFramework legen wir 'net60' fest.
 
-### 4. Hinzufügen der Docker-Unterstützung
-#### 4.1 Docker-Unterstützung zum Projekt hinzufügen
+## Hinzufügen der Docker-Unterstützung
+### Docker-Unterstützung zum Projekt hinzufügen
 - Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf dem Projekt 'NServiceBusEndpoint' das Kontextmenü aufrufen und 
 'Hinzufügen\\Docker-Unterstützung...' wählen
 - Als Zielbetriebssystem 'Linux' wählen
@@ -32,7 +32,7 @@ transportExtensions.StorageDirectory(".learningtransport");
 ````
 > Hinweis: Ohne die Ergänzung wird beim Starten der Anwendung wird eine Ausnahme ausgelöst, da das 'StorageDirectory' für den Transport 'LearningTransport' innerhalb des Containers nicht existiert. Dies könnten wir zunächst ignorieren, da wir in einem der nächsten Schritten, den Transport gegen einen produktionsreifen austauschen. Um dennoch die Anwendung wieder lauffähig zu gestalten, ergänzen wir die Transportkonfiguration entsprechend.
 Danach ist das Projekt wieder lauffähig.
-#### 4.2 Containerorchestrator hinzufügen
+### Containerorchestrator hinzufügen
 Da unsere Lösung in den nachfolgenden Schritten um weitere Container-Lösungen ergänzt wird, bereiten wir jetzt noch 'docker-compose' als Containerorchestrator vor.
 - Im Projektmappen-Explorer auf dem Projekt 'NServiceBusEndpoint' das Kontextmenü aufrufen und 'Hinzufügen\\Unterstützung für Containerorchestrator...' wählen
 - Als Containerorchestrator 'docker-compose' auswählen
