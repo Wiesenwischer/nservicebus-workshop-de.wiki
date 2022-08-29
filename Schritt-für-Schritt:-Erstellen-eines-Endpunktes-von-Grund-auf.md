@@ -24,7 +24,7 @@ Als TargetFramework legen wir 'net60' fest.
 - Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf der Projektdatei 'NServiceBusEndpunkt' das Kontextmenü aufrufen und 
 'Hinzufügen\\Docker-Unterstützung...' wählen
 - Als Zielbetriebssystem 'Linux' wählen
-- Die Abfrage ob die bereits vorhandene Datei 'Dockerfile' überschrieben werden soll mit 'Ja' beantworten. Somit wirddurch Visual Studio eine neue Datei erstellt, die bereits alle Anpassungen für das .NET-Framework 6.0 beinhaltet. Danach kann über 'F5' das Projekt gebaut und als Docker-Container gestartet werden.
+- Die Abfrage ob die bereits vorhandene Datei 'Dockerfile' überschrieben werden soll mit 'Ja' beantworten. Somit wird durch Visual Studio eine neue Datei erstellt, die bereits alle Anpassungen für das .NET-Framework 6.0 beinhaltet. Danach kann über 'F5' das Projekt gebaut und als Docker-Container gestartet werden.
 - Ergänzen der Transportkonfiguration um 'StorageDirectory'
 ````csharp
 transportExtensions.StorageDirectory(".learningtransport");
@@ -142,6 +142,8 @@ namespace NServiceBusEndpoint
 ````
 
 ### 3. TODO: ensure the most appropriate serializer is chosen
+Dieses ToDo ist schnell erfüllt. Über das Template wird bereits der Newtonsoft-Serializer konfiguriert. Ohne diese Zeile würde standardmässig der XML-Serializer verwendet. Json ist aber in den meisten Fällen die bessere Wahl, so dass wir es hier bei Json (mittels Newtonsoft) belassen und nur das ToDo entfernen.
+
 ### 4. TODO: choose a durable transport for production
 ### 5. TODO: choose a durable persistence for production
 ### 6. TODO: create a script for deployment to production
