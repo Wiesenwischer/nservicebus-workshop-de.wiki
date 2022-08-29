@@ -227,7 +227,7 @@ Jetzt entfernen wir noch den entsprechenden TODO-Eintrag.
 Aus dem gleichen Grund wie für den Transport entscheiden wir uns als Persistenz ebenfalls den Sql-Server zu verwenden.
 In späteren Schritten werden wir u.a. Geschäftsdaten mittels EntityFramework lesen und schreiben.
 
-Um den SQL-Server als Persistenz zu verwenden müssen wir zunächst das entsprechende NuGet-Paket 'NServiceBus.Persiostence.Sql' referenzieren.
+Um den SQL-Server als Persistenz zu verwenden müssen wir zunächst das entsprechende NuGet-Paket 'NServiceBus.Persistence.Sql' referenzieren.
 
 Bevor wir jedoch das Paket für die Persistenz hinzufügen, stellen wir sicher, das für das Paket 'Newtonsoft.Json' die passende Version verwendet wird.
 Dazu referenzieren wir 'Newtonsoft.Json' direkt im Projekt.
