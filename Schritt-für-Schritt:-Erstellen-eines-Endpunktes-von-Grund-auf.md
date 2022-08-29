@@ -146,6 +146,13 @@ Dieses ToDo ist schnell erfüllt. Über das Template wird bereits der Newtonsoft
 
 ### 4. TODO: choose a durable transport for production
 Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastruktur bereits auf den SQL-Server setzen, bietet sich als Transport der 'SqlServerTransport' an. Wir werden unsere Endpunktkonfiguration deshalb entsprechend Schritt-für-Schritt für den Sql-Server vorbereiten.
+
+#### Eine Instanz des SQL-Servers zur Infrastruktur hinzufügen
+Wir ergänzen unsere Infrastruktur um einen Docker-Container, der eine Instanz des Sql-Servers für unsere Entwicklung bereitstellt.
+In einer späteren Produktionsumgebung sollte dieser durch eine entsprechende Hochverfügbarkeitslösung in der jeweiligen Infrastruktur bereitgestellt werden. Hierzu verwenden wir eine Verbindungszeichenfolge, die zur Laufzeit entsprechend konfiguriert werden kann.
+
+
+
 #### Hinzufügen des entsprechenden NuGet-Pakets
 
 Dazu geben wir der Package-Manager-Konsole folgenden Befehl ein:
@@ -158,6 +165,35 @@ oder ergänzen alternativ die Projektdatei um den Eintrag:
 ````
 > Hinweis: Die neuere Implementierung des Sql-Server-Trabsports basiert auf dem 'Microsoft.Data.SqlClient'. Es existiert auch eine Implementierung basierend auf System.Data.SqlClient.  Wir entscheiden uns hier aber für die neuere Implementierung und somit für das Paket 'NServiceBus.Transpoprt.SqlServer'.
 
+#### Verwendung und Konfiguration des Sql-Server-Transports
+Dazu tauschen wir die Zeilen für die Verwendung des Learning-Transports durch folgende Zeile aus:
+````csharp
+var connection = @"Data Source=.\SqlExpress;Database=NsbSamplesSqlOutbox;Integrated Security=True;Max Pool Size=100";
+
+var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+transport.ConnectionString(connection);
+transport.DefaultSchema("receiver");
+transport.UseSchemaForEndpoint("Samples.SqlOutbox.Sender", "sender");
+transport.UseSchemaForQueue("error", "dbo");
+transport.UseSchemaForQueue("audit", "dbo");
+
+var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+persistence.ConnectionBuilder(
+    connectionBuilder: () =>
+    {
+        return new SqlConnection(connection);
+    });
+var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+dialect.Schema("receiver");
+persistence.TablePrefix("");
+
+var subscriptions = transport.SubscriptionSettings();
+subscriptions.DisableSubscriptionCache();
+
+subscriptions.SubscriptionTableName(
+    tableName: "Subscriptions",
+    schemaName: "dbo");
+````
 ### 5. TODO: choose a durable persistence for production
 ### 6. TODO: create a script for deployment to production
 ### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
