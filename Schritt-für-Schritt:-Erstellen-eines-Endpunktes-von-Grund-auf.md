@@ -24,6 +24,13 @@ Als TargetFramework legen wir 'net60' fest.
 - Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf der Projektdatei 'NServiceBusEndpunkt' das Kontextmenü aufrufen und 
 'Hinzufügen\\Docker-Unterstützung...' wählen
 - Als Zielbetriebssystem 'Linux' wählen
+- Die Abfrage ob die bereits vorhandene Datei 'Dockerfile' überschrieben werden soll mit 'Ja' beantworten. Somit wirddurch Visual Studio eine neue Datei erstellt, die bereits alle Anpassungen für das .NET-Framework 6.0 beinhaltet. Danach kann über 'F5' das Projekt gebaut und als Docker-Container gestartet werden.
+- Ergänzen der Transportkonfiguration um 'StorageDirectory'
+````csharp
+transportExtensions.StorageDirectory(".learningtransport");
+````
+> Hinweis: Ohne die Ergänzung wird beim Starten der Anwendung wird eine Ausnahme ausgelöst, da das 'StorageDirectory' für den Transport 'LearningTransport' innerhalb des Containers nicht existiert. Dies könnten wir zunächst ignorieren, da wir in einem der nächsten Schritten, den Transport gegen einen produktionsreifen austauschen. Um dennoch die Anwendung wieder lauffähig zu gestalten, ergänzen wir die Transportkonfiguration entsprechend.
+Danach ist das Projekt wieder lauffähig.
 
 ## Abarbeiten der TODOs
 ### 1. TODO: consider moving common endpoint configuration into a shared project
