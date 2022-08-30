@@ -379,30 +379,78 @@ namespace NServiceBusEndpoint
 Für die Bereitstellung in eine Produktionsumgebung kommen mehrere Alternativen in Frage.
 Da wir unsere Vorlage für einen Einsatz in einem Microservices-Umfeld erstellen und Continious Deployment einsetzen wollen, verfolgen wir hier den Ansatz, dass jeder Service eigenständig bereitgestellt werden kann und sich um die notwendigen Installationsschritte in Bezug auf Datenbank und Migration selbstständig kümmert. Hierfür setzen für Entity Framework Core ein und nutzen das Migration-Feature.
 
-#### Hinzufügen der Datenschicht
-
 #### Implementation der Infrastruktur, die folgende Schritte beinhaltet:
 - Vorbereitung
-Zunächst müssen wir die entsprechenden Pakete für das EntityFramework installieren.
-Dazu führen wir die folgenden Befehle in der Package-Manager-Konsole aus:
+
+Zunächst müssen wir die entsprechenden Pakete für das EntityFramework installieren. Dazu führen wir die folgenden Befehle in der Package-Manager-Konsole aus:
 ````
 install-package Microsoft.EntityFrameworkCore NServiceBusEndpoint -version 6.0.8
 install-package Microsoft.EntityFrameworkCore.SqlServer NServiceBusEndpoint -version 6.0.8
+install-package Microsoft.EntityFrameworkCore.Tools NServiceBusEndpoint -version 6.0.8
 ````
 oder ergänzen alternativ die Projektdatei um die Einträge:
 ````csharp
-<PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.8" />
-<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="6.0.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
 ````
 Dann erstellen wir noch einen Unterordner 'Infrastructure', der den Code für die Infrastrukturkomponenten aufnimmt.
 
 - Implementierung des DbContexts
   - Neue Klasse 'ApplicationDbContext' unter 'Infrastructure' hinzufügen
 ````csharp
+using Microsoft.EntityFrameworkCore;
+
+namespace NServiceBusEndpoint.Infrastructure
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public const string DefaultSchema = "NServiceBusEndpoint";
+
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+        {
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.HasDefaultSchema(DefaultSchema);
+        }
+    }
+}
 ````
 - Hinzufügen der DesignTime-Unterstützung
   - Neue Klasse 'ApplicationDbContextDesignFactory' unter 'Infrastructure' hinzufügen
 ````csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+
+namespace NServiceBusEndpoint.Infrastructure
+{
+    public class ApplicationDbContextDesignFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
+    {
+        public ApplicationDbContext CreateDbContext(string[] args)
+        {
+            var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseSqlServer("Server=.;Initial Catalog=Messaging;Integrated Security=True");
+
+            return new ApplicationDbContext(optionsBuilder.Options);
+        }       
+    }
+}
+````
+
+#### Erstellen der Migration
+- Generieren der Migration
+````
+add-migration 'Initial' -startupproject NServiceBusEndpoint
+````
+- Schema-Erstellung hinzufügen
+Dazu erweitern wir die Up-Methode in der Migration wie folg:
+````csharp
+migrationBuilder.EnsureSchema(name: ApplicationDbContext.DefaultSchema);
 ````
 - Ergänzen der 'Program.cs'
   - Erweitern der usings
