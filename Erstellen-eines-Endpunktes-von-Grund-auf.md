@@ -853,9 +853,9 @@ Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine
 
 - Using-Anweisungen in 'Program.cs' erweitern um:
 ````csharp
-using Microsoft.Extensions.Logging;
-using Serilog.Extensions.Logging;
-using NServiceBus.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
+using Serilog;
+using System.IO;
 ````
 - Verwendung von Serilog konfigurieren 
 ````csharp
