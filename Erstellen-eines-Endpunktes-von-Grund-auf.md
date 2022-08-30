@@ -994,6 +994,21 @@ public static int Main(string[] args)
     }
 }
 ````
+- Methode 'FailFast' anpassen
+````csharp
+static void FailFast(string message, Exception exception)
+{
+    try
+    {
+        Log.Fatal(message, exception);
+        Log.CloseAndFlush();
+    }
+    finally
+    {
+        Environment.FailFast(message, exception);
+    }
+}
+````
 - Hinzufügen des ELK-Stacks zur docker-compose
 
 Detaillierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
