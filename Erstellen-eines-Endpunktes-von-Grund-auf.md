@@ -855,8 +855,8 @@ using NServiceBus.Extensions.Logging;
 ````csharp
 static void ConfigureNServiceBusLogging()
 {
-    ILoggerFactory extensionsLoggerFactory = new SerilogLoggerFactory();
-    NServiceBus.Logging.ILoggerFactory nservicebusLoggerFactory = new ExtensionsLoggerFactory(extensionsLoggerFactory);
+    var extensionsLoggerFactory = new Serilog.Extensions.Logging.SerilogLoggerFactory();
+    var nservicebusLoggerFactory = new NServiceBus.Extensions.Logging.ExtensionsLoggerFactory(extensionsLoggerFactory);
     NServiceBus.Logging.LogManager.UseFactory(nservicebusLoggerFactory);
 }
 ````
