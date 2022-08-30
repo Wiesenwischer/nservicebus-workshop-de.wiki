@@ -12,6 +12,7 @@ dotnet new --install ParticularTemplates
 ### 1. Erstellen einer Projektmappe 'Microservices-Templates'
 - Erstellen eines Unterverzeichnisses 'src'. 
 - Starten von Visual Studio und eine neue leere Projektmappe mit dem Namen 'Microservices-Templates' anlegen.
+
 ### 2. Erstellen des Projektes für den Endpunkt und hinzufügen zur Projektmappe
 ````
 dotnet new nsbdockercontainer --name NServiceBusEndpoint
@@ -41,6 +42,7 @@ Danach ist das neu erstelle Projekt 'docker-compose' unser Startprojekt. Mittels
 > Sollte das Projekt 'docker-compose' nicht als Startprojekt festgelegt sein, sollte dies jetzt über das Kontextmenü entsprechend neu festgelegt werden. Dazu das Kontextmenü auf dem Projekt 'docker-compose' aufrufen und 'Als Startprojekt festlegen' wählen.
 
 ## Abarbeiten der TODOs
+
 ### 1. TODO: consider moving common endpoint configuration into a shared project
 Dieses ToDo erinnert uns daran, darüber nachzudenken, die Konfigurationsanweisungen, die für alle unsere Endpunkte gleich sind in ein gemeinsames Projekt auszulagern. Da wir in diesem Workshop die notwendigen Schritte zur Konfiguration eines produktionsreifen Endpunkt erst einmal nach und nach erörtern und implementieren werden wir dieses TODO erst einmal so stehen lassen. Wir kommen darauf zu einem späteren Zeitpunkt zurück.
 
@@ -223,6 +225,7 @@ subscriptions.SubscriptionTableName(
     schemaName: "dbo");
 ````
 Jetzt entfernen wir noch den entsprechenden TODO-Eintrag.
+
 ### 5. TODO: choose a durable persistence for production
 Aus dem gleichen Grund wie für den Transport entscheiden wir uns als Persistenz ebenfalls den Sql-Server zu verwenden.
 In späteren Schritten werden wir u.a. Geschäftsdaten mittels EntityFramework lesen und schreiben.
@@ -372,6 +375,47 @@ namespace NServiceBusEndpoint
 }
 ````
 ### 6. TODO: create a script for deployment to production
+
+Für die Bereitstellung in eine Produktionsumgebung kommen mehrere Alternativen in Frage.
+Da wir unsere Vorlage für einen Einsatz in einem Microservices-Umfeld erstellen und Continious Deployment einsetzen wollen, verfolgen wir hier den Ansatz, dass jeder Service eigenständig bereitgestellt werden kann und sich um die notwendigen Installationsschritte in Bezug auf Datenbank und Migration selbstständig kümmert. Hierfür setzen für Entity Framework Core ein und nutzen das Migration-Feature.
+
+#### Hinzufügen der Datenschicht
+
+#### Implementation der Infrastruktur, die folgende Schritte beinhaltet:
+- Vorbereitung
+Zunächst müssen wir die entsprechenden Pakete für das EntityFramework installieren.
+Dazu führen wir die folgenden Befehle in der Package-Manager-Konsole aus:
+````
+install-package Microsoft.EntityFrameworkCore NServiceBusEndpoint -version 6.0.8
+install-package Microsoft.EntityFrameworkCore.SqlServer NServiceBusEndpoint -version 6.0.8
+````
+oder ergänzen alternativ die Projektdatei um die Einträge:
+````csharp
+<PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.8" />
+<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.8" />
+````
+Dann erstellen wir noch einen Unterordner 'Infrastructure', der den Code für die Infrastrukturkomponenten aufnimmt.
+
+- Implementierung des DbContexts
+  - Neue Klasse 'ApplicationDbContext' unter 'Infrastructure' hinzufügen
+````csharp
+````
+- Hinzufügen der DesignTime-Unterstützung
+  - Neue Klasse 'ApplicationDbContextDesignFactory' unter 'Infrastructure' hinzufügen
+````csharp
+````
+- Ergänzen der 'Program.cs'
+  - Erweitern der usings
+````csharp
+````
+  - Schema für Persistence setzen
+````csharp
+````
+
+Die 'Program.cs' sollte jetzt wie folgt aussehen:
+````csharp
+````
+
 ### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
 ### 8. TODO: replace the license.xml file with your license file
 ### 9. TODO: decide if stopping the endpoint and exiting the process is the best response to a critical error
