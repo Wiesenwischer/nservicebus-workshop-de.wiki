@@ -547,17 +547,291 @@ Die Methode erlaubt uns über einen Callback - auch wenn wir es derzeit noch nic
 - Ergänzen der 'Program.cs'
   - Erweitern der usings
 ````csharp
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NServiceBusEndpoint.Infrastructure;
 ````
   - Schema für Persistence setzen
 ````csharp
+dialect.Schema(ApplicationDbContext.DefaultSchema);
 ````
-
-Die 'Program.cs' sollte jetzt wie folgt aussehen:
+- Umbau der Methode 'Main' und Aufruf der Migration:
 ````csharp
+public static void Main(string[] args)
+{
+  var host = CreateHostBuilder(args).Build();
+  host.MigrateDbContext<ApplicationDbContext>((_, __) => {});
+               
+  host.Run();
+}
+- Entfernen des TODOs
+````
+Danach sollte die 'Program.cs' wie folgt aussehen:
+````csharp
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using NServiceBus;
+using NServiceBusEndpoint.Infrastructure;
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
+
+namespace NServiceBusEndpoint
+{
+    static class Program
+    {
+        private const string EndpointName = "NServiceBusEndpoint";
+
+        public static void Main(string[] args)
+        {
+            var host = CreateHostBuilder(args).Build();
+            host.MigrateDbContext<ApplicationDbContext>((_, __) => {});
+                
+            host.Run();
+        }
+
+        static IHostBuilder CreateHostBuilder(string[] args)
+        {
+            var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100;Trust Server Certificate=True";
+
+            return Host.CreateDefaultBuilder(args)
+                .UseConsoleLifetime()
+                .ConfigureLogging(logging =>
+                {
+                    logging.AddConsole();
+                })
+                .UseNServiceBus(ctx =>
+                {
+                    // TODO: consider moving common endpoint configuration into a shared project
+                    // for use by all endpoints in the system
+
+                    var endpointConfiguration = new EndpointConfiguration(EndpointName);
+
+                    endpointConfiguration.UseSerialization<NewtonsoftSerializer>();
+
+                    endpointConfiguration.DefineCriticalErrorAction(OnCriticalError);
+
+                    // TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
+                    if (Environment.UserInteractive && Debugger.IsAttached)
+                    {
+                        var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+                        transport.ConnectionString(connection);
+                        transport.DefaultSchema("dbo");
+                        transport.UseSchemaForQueue("error", "dbo");
+                        transport.UseSchemaForQueue("audit", "dbo");
+
+                        var subscriptions = transport.SubscriptionSettings();
+                        subscriptions.DisableSubscriptionCache();
+
+                        subscriptions.SubscriptionTableName(
+                            tableName: "Subscriptions",
+                            schemaName: "dbo");
+
+                        var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+                        persistence.ConnectionBuilder(
+                            connectionBuilder: () =>
+                            {
+                                return new SqlConnection(connection);
+                            });
+                        var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+                        dialect.Schema(ApplicationDbContext.DefaultSchema);
+                        persistence.TablePrefix("");
+
+                        endpointConfiguration.EnableOutbox();
+
+                        endpointConfiguration.EnableInstallers();
+                    }
+
+                    // TODO: replace the license.xml file with your license file
+
+                    return endpointConfiguration;
+                })
+                .ConfigureServices(services =>
+                {
+                    services.AddDbContext<ApplicationDbContext>(options =>
+                           {
+                               options.UseSqlServer(connection,
+                                   sqlServerOptionsAction: sqlOptions =>
+                                   {
+                                       sqlOptions.MigrationsAssembly(typeof(Program).Assembly.GetName().Name);
+                                       sqlOptions.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+                                   });
+                           });
+                });
+        }
+
+        static async Task OnCriticalError(ICriticalErrorContext context)
+        {
+            // TODO: decide if stopping the endpoint and exiting the process is the best response to a critical error
+            // https://docs.particular.net/nservicebus/hosting/critical-errors
+            try
+            {
+                await context.Stop();
+            }
+            finally
+            {
+                FailFast($"Critical error, shutting down: {context.Error}", context.Exception);
+            }
+        }
+
+        static void FailFast(string message, Exception exception)
+        {
+            try
+            {
+                // TODO: decide what kind of last resort logging is necessary
+                // TODO: when using an external logging framework it is important to flush any pending entries prior to calling FailFast
+                // https://docs.particular.net/nservicebus/hosting/critical-errors#when-to-override-the-default-critical-error-action
+            }
+            finally
+            {
+                Environment.FailFast(message, exception);
+            }
+        }
+    }
+}
 ````
 
 ### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
+Da wir in den Schritten zuvor einen produktionsreifen Transport, sowie eine Persistenzschicht und Bereitstellung gewähglt und konfiguriert haben, können wir jetzt die Condition und das entsprechende TODO entfernen. 'System.Diagnostics' kann jetzt auch aus den using-Answeisungen herausgenommen werden.
+
+Folgender Code-Abschnitt zeigt die 'Program.cs' nach dem Entfernen der Condition:
+````csharp
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using NServiceBus;
+using NServiceBusEndpoint.Infrastructure;
+using System;
+using System.Threading.Tasks;
+
+namespace NServiceBusEndpoint
+{
+    static class Program
+    {
+        private const string EndpointName = "NServiceBusEndpoint";
+
+        public static void Main(string[] args)
+        {
+            var host = CreateHostBuilder(args).Build();
+            host.MigrateDbContext<ApplicationDbContext>((_, __) => { });
+
+            host.Run();
+        }
+
+        static IHostBuilder CreateHostBuilder(string[] args)
+        {
+            var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100;Trust Server Certificate=True";
+
+            return Host.CreateDefaultBuilder(args)
+                .UseConsoleLifetime()
+                .ConfigureLogging(logging =>
+                {
+                    logging.AddConsole();
+                })
+                .UseNServiceBus(ctx =>
+                {
+                    // TODO: consider moving common endpoint configuration into a shared project
+                    // for use by all endpoints in the system
+
+                    var endpointConfiguration = new EndpointConfiguration(EndpointName);
+
+                    endpointConfiguration.UseSerialization<NewtonsoftSerializer>();
+
+                    endpointConfiguration.DefineCriticalErrorAction(OnCriticalError);
+
+                    var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+                    transport.ConnectionString(connection);
+                    transport.DefaultSchema("dbo");
+                    transport.UseSchemaForQueue("error", "dbo");
+                    transport.UseSchemaForQueue("audit", "dbo");
+
+                    var subscriptions = transport.SubscriptionSettings();
+                    subscriptions.DisableSubscriptionCache();
+
+                    subscriptions.SubscriptionTableName(
+                        tableName: "Subscriptions",
+                        schemaName: "dbo");
+
+                    var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+                    persistence.ConnectionBuilder(
+                        connectionBuilder: () =>
+                        {
+                            return new SqlConnection(connection);
+                        });
+                    var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+                    dialect.Schema(ApplicationDbContext.DefaultSchema);
+                    persistence.TablePrefix("");
+
+                    endpointConfiguration.EnableOutbox();
+
+                    endpointConfiguration.EnableInstallers();
+
+                    // TODO: replace the license.xml file with your license file
+
+                    return endpointConfiguration;
+                })
+                .ConfigureServices(services =>
+                {
+                    services.AddDbContext<ApplicationDbContext>(options =>
+                           {
+                               options.UseSqlServer(connection,
+                                   sqlServerOptionsAction: sqlOptions =>
+                                   {
+                                       sqlOptions.MigrationsAssembly(typeof(Program).Assembly.GetName().Name);
+                                       sqlOptions.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+                                   });
+                           });
+                });
+        }
+
+        static async Task OnCriticalError(ICriticalErrorContext context)
+        {
+            // TODO: decide if stopping the endpoint and exiting the process is the best response to a critical error
+            // https://docs.particular.net/nservicebus/hosting/critical-errors
+            try
+            {
+                await context.Stop();
+            }
+            finally
+            {
+                FailFast($"Critical error, shutting down: {context.Error}", context.Exception);
+            }
+        }
+
+        static void FailFast(string message, Exception exception)
+        {
+            try
+            {
+                // TODO: decide what kind of last resort logging is necessary
+                // TODO: when using an external logging framework it is important to flush any pending entries prior to calling FailFast
+                // https://docs.particular.net/nservicebus/hosting/critical-errors#when-to-override-the-default-critical-error-action
+            }
+            finally
+            {
+                Environment.FailFast(message, exception);
+            }
+        }
+    }
+}
+````
+
 ### 8. TODO: replace the license.xml file with your license file
+
+Hierzu kopieren wir einfach die neueste uns vorliegende Lizenzdatei und entfernen das TODO.
+
 ### 9. TODO: decide if stopping the endpoint and exiting the process is the best response to a critical error
+
+Da unser Endpunkt in einem Docker-Container gehostet wird ist es durchaus eine gängige und gute Option, den Endpunkt bei kritischen Fehlern zu beenden.
+Durch den Orchestrator kann z.B. die Option 'Restart=Always' gesetzt werden, was den Endpunkt danach wieder starten würde.
+Wir lassen also den Code so wie durch die Vorlage erstellt und entfernen nur das TODO.
+
 ### 10. TODO: decide what kind of last resort logging is necessary & TODO: when using an external logging framework it is important to flush any pending entries prior to calling FailFast
 
