@@ -1009,6 +1009,8 @@ static void FailFast(string message, Exception exception)
     }
 }
 ````
+- Hinzufügen der Konfigurationsdatei 'appsettings.json'
+
 - Hinzufügen des ELK-Stacks zur docker-compose
 
 Detaillierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
@@ -1191,6 +1193,22 @@ namespace NServiceBusEndpoint
 }
 ````
 
+- 'appsettings.json'
+````json
+{
+  "Serilog": {
+    "LogstashUrl": null,
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft": "Warning",
+        "Microsoft.Hosting.Lifetime": "Information",
+        "System": "Warning"
+      }
+    }
+  }
+}
+````
 - 'docker-compose.yml'
 ````yml
 version: '3.4'
