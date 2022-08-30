@@ -447,6 +447,8 @@ namespace NServiceBusEndpoint.Infrastructure
 ````
 add-migration 'Initial' -startupproject NServiceBusEndpoint
 ````
+Danach verschieben wir den neu durch die Generierung neu erstellen Order 'Migration' unter 'Infrastructure' damit der Code entsprechend strukturiert wird.
+
 - Schema-Erstellung hinzufügen
 Dazu erweitern wir die Up-Methode in der Migration wie folg:
 ````csharp
