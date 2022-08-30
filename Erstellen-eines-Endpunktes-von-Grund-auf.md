@@ -843,6 +843,8 @@ Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine
   - Serilog
   - Serilog.Extensions.Logging
   - Serilog.Sinks.Console
+  - Serilog.Sinks.Http
+  - Serilog.Settings.Configuration
   - NServiceBus.Extensions.Logging
   - (optional) Microsoft.Extensions.Configuration
   - (optional) Microsoft.Extensions.Logging
@@ -854,7 +856,22 @@ using Microsoft.Extensions.Logging;
 using Serilog.Extensions.Logging;
 using NServiceBus.Extensions.Logging;
 ````
-- Logging einbinden und konfigurieren 
+- Verwendung von Serilog konfigurieren 
+````csharp
+static Serilog.ILogger CreateSerilogLogger(this IConfiguration configuration, string applicationContext)
+{
+    string logstashUrl = configuration["Serilog:LogstashUrl"];
+
+    return new Serilog.LoggerConfiguration()
+        .MinimumLevel.Verbose()
+        .Enrich.WithProperty("ApplicationContext", applicationContext)
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.Http(string.IsNullOrWhiteSpace(logstashUrl) ? "http://logstash:8080" : logstashUrl, null)
+        .ReadFrom.Configuration(configuration)
+        .CreateLogger();
+}
+````
 - Logging-Framework von NServiceBus mittels ExtensionsLoggerFactory für die Verwendung von Serilog konfigurieren
 ````csharp
 static void ConfigureNServiceBusLogging()
