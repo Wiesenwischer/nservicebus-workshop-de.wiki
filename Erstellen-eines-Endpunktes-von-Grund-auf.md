@@ -841,9 +841,12 @@ Wir wollen - wie in dem ersten Workshop zum Thema Microservices vorgestellt - ei
 Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine kurze Zusammenfassung der notwendigen Schritte um das Logging zu integrieren:
 - Referenzieren der Pakete
   - Serilog
-  - Microsoft.Extensions.Logging
   - Serilog.Extensions.Logging
   - NServiceBus.Extensions.Logging
+  - (optional) Microsoft.Extensions.Configuration
+  - (optional) Microsoft.Extensions.Logging
+> Hinweis: Die Pakete benötigten Referenzen auf die Pakete 'Microsoft.Extensions.Configuration' und 'Microsoft.Extensions.Logging' sind bereits implizit durch das Paket 'Microsoft.Extensions.Hosting' referenziert. Durch explizite Verweise wird jedoch die Verwendung der Pakete verdeutlicht.
+
 - Using-Anweisungen in 'Program.cs' erweitern um:
 ````csharp
 using Microsoft.Extensions.Logging;
