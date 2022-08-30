@@ -842,6 +842,7 @@ Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine
 - Referenzieren der Pakete
   - Serilog
   - Serilog.Extensions.Logging
+  - Serilog.Sinks.Console
   - NServiceBus.Extensions.Logging
   - (optional) Microsoft.Extensions.Configuration
   - (optional) Microsoft.Extensions.Logging
