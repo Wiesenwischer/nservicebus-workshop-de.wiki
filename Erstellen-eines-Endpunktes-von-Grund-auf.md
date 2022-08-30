@@ -840,7 +840,27 @@ Wir wollen - wie in dem ersten Workshop zum Thema Microservices vorgestellt - ei
 
 Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine kurze Zusammenfassung der notwendigen Schritte um das Logging zu integrieren:
 - Referenzieren der Pakete
+  - Serilog
+  - Microsoft.Extensions.Logging
+  - Serilog.Extensions.Logging
+  - NServiceBus.Extensions.Logging
+- Using-Anweisungen in 'Program.cs' erweitern um:
+````csharp
+using Microsoft.Extensions.Logging;
+using Serilog.Extensions.Logging;
+using NServiceBus.Extensions.Logging;
+````
 - Logging einbinden und konfigurieren 
+- Logging-Framework von NServiceBus mittels ExtensionsLoggerFactory für die Verwendung von Serilog konfigurieren
+````csharp
+static void ConfigureNServiceBusLogging()
+{
+    ILoggerFactory extensionsLoggerFactory = new SerilogLoggerFactory();
+    NServiceBus.Logging.ILoggerFactory nservicebusLoggerFactory = new ExtensionsLoggerFactory(extensionsLoggerFactory);
+    NServiceBus.Logging.LogManager.UseFactory(nservicebusLoggerFactory);
+}
+````
+    
 - Hinzufügen des ELK-Stacks zur docker-compose
 
 Detailierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
