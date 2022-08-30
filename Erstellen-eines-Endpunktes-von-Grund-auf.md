@@ -846,3 +846,7 @@ Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine
 Detailierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
 
 Der Vollständigkeit halber ein Auszug der Dateien nach dem Bearbeiten:
+
+## Umbau des Projektes auf .NET 6.0
+
+Da wir in dem Projekt als Zielframework .NET 6.0 einsetzen, können und wollen wir auch von den neuesten Änderungen profitzieren und das Projekt entsprechend modifizieren.
