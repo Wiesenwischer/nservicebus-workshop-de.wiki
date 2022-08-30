@@ -845,6 +845,7 @@ Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine
   - Serilog.Sinks.Console
   - Serilog.Sinks.Http
   - Serilog.Settings.Configuration
+  - Serilog.Extensions.Hosting
   - NServiceBus.Extensions.Logging
   - (optional) Microsoft.Extensions.Configuration
   - (optional) Microsoft.Extensions.Logging
@@ -893,9 +894,109 @@ static IConfiguration GetConfiguration()
     return builder.Build();
 }
 ````    
+- Methode 'CreateHostBuilder' anpassen
+````csharp
+        static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration)
+        {
+            var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100;Trust Server Certificate=True";
+
+            return Host.CreateDefaultBuilder(args)
+                .UseConsoleLifetime()
+                .ConfigureAppConfiguration(x => x.AddConfiguration(configuration))
+                .ConfigureLogging(logging =>
+                {
+                    logging.AddConsole();
+                })
+                .UseNServiceBus(ctx =>
+                {
+                    // TODO: consider moving common endpoint configuration into a shared project
+                    // for use by all endpoints in the system
+
+                    var endpointConfiguration = new EndpointConfiguration(EndpointName);
+
+                    endpointConfiguration.UseSerialization<NewtonsoftSerializer>();
+
+                    endpointConfiguration.DefineCriticalErrorAction(OnCriticalError);
+
+                    var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+                    transport.ConnectionString(connection);
+                    transport.DefaultSchema("dbo");
+                    transport.UseSchemaForQueue("error", "dbo");
+                    transport.UseSchemaForQueue("audit", "dbo");
+
+                    var subscriptions = transport.SubscriptionSettings();
+                    subscriptions.DisableSubscriptionCache();
+
+                    subscriptions.SubscriptionTableName(
+                        tableName: "Subscriptions",
+                        schemaName: "dbo");
+
+                    var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+                    persistence.ConnectionBuilder(
+                        connectionBuilder: () =>
+                        {
+                            return new SqlConnection(connection);
+                        });
+                    var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+                    dialect.Schema(ApplicationDbContext.DefaultSchema);
+                    persistence.TablePrefix("");
+
+                    endpointConfiguration.EnableOutbox();
+
+                    endpointConfiguration.EnableInstallers();
+
+                    return endpointConfiguration;
+                })
+                .UseSerilog()
+                .ConfigureServices(services =>
+                {
+                    services.AddDbContext<ApplicationDbContext>(options =>
+                           {
+                               options.UseSqlServer(connection,
+                                   sqlServerOptionsAction: sqlOptions =>
+                                   {
+                                       sqlOptions.MigrationsAssembly(typeof(Program).Assembly.GetName().Name);
+                                       sqlOptions.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+                                   });
+                           });
+                });
+        }
+````
+- Methode 'Main' anpassen
+````csharp
+public static int Main(string[] args)
+{
+    var configuration = GetConfiguration();
+    Log.Logger = configuration.CreateSerilogLogger(EndpointName);
+    ConfigureNServiceBusLogging();
+
+    try
+    {
+        Log.Information("Configuring web host ({ApplicationContext})...", EndpointName);
+        var host = CreateHostBuilder(args, configuration)
+            .Build();
+
+        host.MigrateDbContext<ApplicationDbContext>((_, __) => { });
+
+        Log.Information("Starting web host ({ApplicationContext})...", EndpointName);
+        host.Run();
+
+        return 0;
+    }
+    catch (Exception ex)
+    {
+        Log.Fatal(ex, "Program terminated unexpectedly ({ApplicationContext})!", EndpointName);
+        return 1;
+    }
+    finally
+    {
+        Log.CloseAndFlush();
+    }
+}
+````
 - Hinzufügen des ELK-Stacks zur docker-compose
 
-Detailierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
+Detaillierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
 
 Der Vollständigkeit halber ein Auszug der Dateien nach dem Bearbeiten:
 
