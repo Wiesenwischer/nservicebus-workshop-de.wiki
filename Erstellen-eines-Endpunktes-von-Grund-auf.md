@@ -9,6 +9,7 @@ dotnet new --install ParticularTemplates
 ````
 
 ## Erstellen einer Projektmappe und Anlegen des Projektes
+
 ### 1. Erstellen einer Projektmappe 'Microservices-Templates'
 - Erstellen eines Unterverzeichnisses 'src'. 
 - Starten von Visual Studio und eine neue leere Projektmappe mit dem Namen 'Microservices-Templates' anlegen.
@@ -18,10 +19,12 @@ dotnet new --install ParticularTemplates
 dotnet new nsbdockercontainer --name NServiceBusEndpoint
 dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
 ````
+
 ### 3. Anpassen des Zielframeworks in der Projektdatei
 Als TargetFramework legen wir 'net60' fest.
 
 ## Hinzufügen der Docker-Unterstützung
+
 ### Docker-Unterstützung zum Projekt hinzufügen
 - Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf dem Projekt 'NServiceBusEndpoint' das Kontextmenü aufrufen und 
 'Hinzufügen\\Docker-Unterstützung...' wählen
@@ -44,9 +47,11 @@ Danach ist das neu erstelle Projekt 'docker-compose' unser Startprojekt. Mittels
 ## Abarbeiten der TODOs
 
 ### 1. TODO: consider moving common endpoint configuration into a shared project
+
 Dieses ToDo erinnert uns daran, darüber nachzudenken, die Konfigurationsanweisungen, die für alle unsere Endpunkte gleich sind in ein gemeinsames Projekt auszulagern. Da wir in diesem Workshop die notwendigen Schritte zur Konfiguration eines produktionsreifen Endpunkt erst einmal nach und nach erörtern und implementieren werden wir dieses TODO erst einmal so stehen lassen. Wir kommen darauf zu einem späteren Zeitpunkt zurück.
 
 ### 2. TODO: give the endpoint an appropriate name
+
 Da unser Projekt ein Template werden soll, ist der Endpunktname zunächst noch nicht so relevant. Generell den Projektnamen als Endpunktnamen zu verwenden ist durchaus keine schlechte Idee. Um den Code jedoch etwas aufgeräumter zu gestalten, machen wir hier ein Refactoring und lagern die Zeichenfolge in eine Konstante aus. Danach ist dieses ToDo für uns erledigt. 
 Das Refactoring besteht aus den folgenden Schritten:
 - Hinzufügen der Konstante zu der Klasse 'Program'
@@ -152,9 +157,11 @@ namespace NServiceBusEndpoint
 ````
 
 ### 3. TODO: ensure the most appropriate serializer is chosen
+
 Dieses ToDo ist schnell erfüllt. Über das Template wird bereits der Newtonsoft-Serializer konfiguriert. Ohne diese Zeile würde standardmässig der XML-Serializer verwendet. Json ist aber in den meisten Fällen die bessere Wahl, so dass wir es hier bei Json (mittels Newtonsoft) belassen und nur das ToDo entfernen.
 
 ### 4. TODO: choose a durable transport for production
+
 Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastruktur bereits auf den SQL-Server setzen, bietet sich als Transport der 'SqlServerTransport' an. Wir werden unsere Endpunktkonfiguration deshalb entsprechend Schritt-für-Schritt für den Sql-Server vorbereiten.
 
 #### Eine Instanz des SQL-Servers zur Infrastruktur hinzufügen
@@ -208,6 +215,7 @@ oder ergänzen alternativ die Projektdatei um den Eintrag:
 > Hinweis: Die neuere Implementierung des Sql-Server-Trabsports basiert auf dem 'Microsoft.Data.SqlClient'. Es existiert auch eine Implementierung basierend auf System.Data.SqlClient.  Wir entscheiden uns hier aber für die neuere Implementierung und somit für das Paket 'NServiceBus.Transpoprt.SqlServer'.
 
 #### Verwendung und Konfiguration des Sql-Server-Transports
+
 Dazu tauschen wir die Zeilen für die Verwendung des Learning-Transports durch folgende Zeilen aus:
 ````csharp
 var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100";
@@ -227,6 +235,7 @@ subscriptions.SubscriptionTableName(
 Jetzt entfernen wir noch den entsprechenden TODO-Eintrag.
 
 ### 5. TODO: choose a durable persistence for production
+
 Aus dem gleichen Grund wie für den Transport entscheiden wir uns als Persistenz ebenfalls den Sql-Server zu verwenden.
 In späteren Schritten werden wir u.a. Geschäftsdaten mittels EntityFramework lesen und schreiben.
 
@@ -374,12 +383,14 @@ namespace NServiceBusEndpoint
     }
 }
 ````
+
 ### 6. TODO: create a script for deployment to production
 
 Für die Bereitstellung in eine Produktionsumgebung kommen mehrere Alternativen in Frage.
 Da wir unsere Vorlage für einen Einsatz in einem Microservices-Umfeld erstellen und Continious Deployment einsetzen wollen, verfolgen wir hier den Ansatz, dass jeder Service eigenständig bereitgestellt werden kann und sich um die notwendigen Installationsschritte in Bezug auf Datenbank und Migration selbstständig kümmert. Hierfür setzen für Entity Framework Core ein und nutzen das Migration-Feature.
 
 #### Implementation der Infrastruktur, die folgende Schritte beinhaltet:
+
 - Vorbereitung
 
 Zunächst müssen wir die entsprechenden Pakete für das EntityFramework installieren. Dazu führen wir die folgenden Befehle in der Package-Manager-Konsole aus:
@@ -443,6 +454,7 @@ namespace NServiceBusEndpoint.Infrastructure
 ````
 
 #### Erstellen der Migration
+
 - Generieren der Migration
 ````
 add-migration 'Initial' -startupproject NServiceBusEndpoint
@@ -456,6 +468,7 @@ migrationBuilder.EnsureSchema(name: ApplicationDbContext.DefaultSchema);
 ````
 
 #### Einbinden der Migration
+
 Damit die Migration beim Start der Anwendung einfach eingebunden werden kann schreiben wir uns eine Extension-Methode.
 Dazu erstellen wir uns zunächst einen Unterordner 'Extensions' und fügen eine Datei 'HostExtensions.cs' mit nachfolgendem Code hinzu:
 ````csharp
