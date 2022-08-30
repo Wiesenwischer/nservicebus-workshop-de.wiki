@@ -454,6 +454,69 @@ Dazu erweitern wir die Up-Methode in der Migration wie folg:
 ````csharp
 migrationBuilder.EnsureSchema(name: ApplicationDbContext.DefaultSchema);
 ````
+
+#### Einbinden der Migration
+Damit die Migration beim Start der Anwendung einfach eingebunden werden kann schreiben wir uns eine Extension-Methode.
+Dazu erstellen wir uns zunächst einen Unterordner 'Extensions' und fügen eine Datei 'HostExtensions.cs' mit nachfolgendem Code hinzu:
+````csharp
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Polly;
+using System;
+
+namespace Microsoft.AspNetCore.Hosting
+{
+    public static class HostExtensions
+    {
+        public static IHost MigrateDbContext<TContext>(this IHost webHost, Action<TContext, IServiceProvider> seeder) where TContext : DbContext
+        {
+            using (var scope = webHost.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+
+                var logger = services.GetRequiredService<ILogger<TContext>>();
+
+                var context = services.GetService<TContext>();
+
+                try
+                {
+                    logger.LogInformation("Migrating database associated with context {DbContextName}", typeof(TContext).Name);
+
+                    var retry = Policy.Handle<SqlException>()
+                         .WaitAndRetry(new TimeSpan[]
+                         {
+                             TimeSpan.FromSeconds(3),
+                             TimeSpan.FromSeconds(5),
+                             TimeSpan.FromSeconds(8),
+                         });
+
+                    retry.Execute(() => InvokeSeeder(seeder, context, services));
+
+                    logger.LogInformation("Migrated database associated with context {DbContextName}", typeof(TContext).Name);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "An error occurred while migrating the database used on context {DbContextName}", typeof(TContext).Name);
+                }
+            }
+
+            return webHost;
+        }
+
+        private static void InvokeSeeder<TContext>(Action<TContext, IServiceProvider> seeder, TContext context, IServiceProvider services)
+            where TContext : DbContext
+        {
+            context.Database.Migrate();
+            seeder(context, services);
+        }
+    }
+}
+````
+Die Methode erlaubt uns über einen Callback - auch wenn wir es derzeit noch nicht benötigen - auch das Ausführen von weiteren Code nach der Migration, um z.B. unsere Datenbank mit Seed-Daten anzureichern.
+
 - Ergänzen der 'Program.cs'
   - Erweitern der usings
 ````csharp
