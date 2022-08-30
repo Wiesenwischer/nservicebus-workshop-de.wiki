@@ -835,3 +835,14 @@ Wir lassen also den Code so wie durch die Vorlage erstellt und entfernen nur das
 
 ### 10. TODO: decide what kind of last resort logging is necessary & TODO: when using an external logging framework it is important to flush any pending entries prior to calling FailFast
 
+Um dieses TODO abzuarbeiten müssen wir zunächst das gewählte Logging-Framework integrieren.
+Wir wollen - wie in dem ersten Workshop zum Thema Microservices vorgestellt - ein Strukturiertes Logging einsetzen und Verwenden dazu 'Serilog'.
+
+Da das Thema bereits im ersten Workshop ausgiebig behandelt wurde, hier nur eine kurze Zusammenfassung der notwendigen Schritte um das Logging zu integrieren:
+- Referenzieren der Pakete
+- Logging einbinden und konfigurieren 
+- Hinzufügen des ELK-Stacks zur docker-compose
+
+Detailierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
+
+Der Vollständigkeit halber ein Auszug der Dateien nach dem Bearbeiten:
