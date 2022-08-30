@@ -462,7 +462,8 @@ add-migration 'Initial' -startupproject NServiceBusEndpoint
 Danach verschieben wir den neu durch die Generierung neu erstellen Order 'Migration' unter 'Infrastructure' damit der Code entsprechend strukturiert wird.
 
 - Schema-Erstellung hinzufügen
-Dazu erweitern wir die Up-Methode in der Migration wie folg:
+
+Dazu erweitern wir die Up-Methode in der Migration wie folgt:
 ````csharp
 migrationBuilder.EnsureSchema(name: ApplicationDbContext.DefaultSchema);
 ````
@@ -470,7 +471,20 @@ migrationBuilder.EnsureSchema(name: ApplicationDbContext.DefaultSchema);
 #### Einbinden der Migration
 
 Damit die Migration beim Start der Anwendung einfach eingebunden werden kann schreiben wir uns eine Extension-Methode.
-Dazu erstellen wir uns zunächst einen Unterordner 'Extensions' und fügen eine Datei 'HostExtensions.cs' mit nachfolgendem Code hinzu:
+Für die Implementierung der Methode verwenden wir Polly, um die Anwendung robust gegen transiente Fehler bei der Migration zu machen.
+Neben Polll benötigen wir dazu noch eine Referenz auf das Paket 'Microsoft.Data.SqlClient'.
+Deswegen binden wir zunächst diese Pakete ein.
+Über die Package-Manager-Konsole:
+````
+install-package Polly NServiceBusEndpoint -version 7.2.3
+install-package Microsoft.Data.SqlClient -version 5.0.0
+````
+oder ergänzen alternativ die Projektdatei um die Einträge:
+````csharp
+    <PackageReference Include="Polly" Version="7.2.3" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.0.0" />
+````
+Danach erstellen wir uns zunächst einen Unterordner 'Extensions' und fügen eine Datei 'HostExtensions.cs' mit nachfolgendem Code hinzu:
 ````csharp
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
