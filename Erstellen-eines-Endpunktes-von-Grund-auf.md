@@ -881,7 +881,18 @@ static void ConfigureNServiceBusLogging()
     NServiceBus.Logging.LogManager.UseFactory(nservicebusLoggerFactory);
 }
 ````
-    
+- Konfigurations-Framework 'Microsoft.Extensions.Configuration' konfigurieren
+````csharp
+static IConfiguration GetConfiguration()
+{
+    var builder = new ConfigurationBuilder()
+        .SetBasePath(Directory.GetCurrentDirectory())
+        .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+        .AddEnvironmentVariables();
+
+    return builder.Build();
+}
+````    
 - Hinzufügen des ELK-Stacks zur docker-compose
 
 Detailierte Informationen hierzu sind ist zu finden unter: https://github.com/Wiesenwischer/elk-workshop-de
