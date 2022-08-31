@@ -1245,7 +1245,7 @@ namespace NServiceBusEndpoint
 Wir schreiben das Jahr 2022 und da wir in dem Projekt als Zielframework .NET 6.0 einsetzen, können und wollen wir auch von den neuesten Änderungen wie z.B. der Minimal-API profitieren und das Projekt entsprechend modifizieren.
 
 Bevor wir das Projekt also weiter ergänzen und verbessern, macht es Sinn, dies zunächst durchzuführen.
-Dazu führen wir folge Schritte aus:
+Dazu führen wir die u.a. Schritte aus. 
 1. Verwendung von global usings
     1. Erstellen einer 'GlobalUsings.cs'      
 
@@ -1253,6 +1253,9 @@ Dazu führen wir folge Schritte aus:
     1. Ersetzen der using-Anweisungen aus Program.cs
 
        Hierzu einfach die using-Anweisungen aus 'Program.cs' ausschneiden und in 'GlobalUsings.cs' einfügen. Anschließend das 'global' Keyword vor jeder using-Anweisung einfügen.
+    1. Erweitern der global using Anweisungen um:
+      
+       - Microsoft.EntityFrameworkCore.Design
 1. Refactoring der Program.cs
     1. Entfernen der namespace-Anweisung
 
@@ -1287,6 +1290,225 @@ Dazu führen wir folge Schritte aus:
         1. Methode 'Fail'
             - Methode komplett vor die Klasse 'Program' verschieben
             - Methode nicht mehr als statisch deklarieren
+
+1. Anpassungen in ApplicationDbContext.cs
+    1. Entfernen der using-Anweisungen
+    1. Umstellung auf dateibezogenen Namensraum
+
+1. Anpassungen in ApplicationDbContextDesignFactory.cs
+    1. Entfernen der using-Anweisungen
+    1. Umstellung auf dateibezogenen Namensraum
+
+Hier die schlussendlich die Code-Dateien im Gesamten zum Vergleich:
+- 'GlobalUsings.cs'
+````csharp
+global using Microsoft.AspNetCore.Hosting;
+global using Microsoft.Data.SqlClient;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Design;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Hosting;
+global using Microsoft.Extensions.Logging;
+global using NServiceBus;
+global using NServiceBusEndpoint.Infrastructure;
+global using Serilog;
+global using System;
+global using System.IO;
+global using System.Threading.Tasks;
+````
+
+- 'Program.cs'
+````charp
+var configuration = GetConfiguration();
+Log.Logger = CreateSerilogLogger(configuration, EndpointName);
+ConfigureNServiceBusLogging();
+
+try
+{
+    Log.Information("Configuring web host ({ApplicationContext})...", EndpointName);
+    var host = CreateHostBuilder(args, configuration)
+        .Build();
+
+    host.MigrateDbContext<ApplicationDbContext>((_, __) => { });
+
+    Log.Information("Starting web host ({ApplicationContext})...", EndpointName);
+    host.Run();
+
+    return 0;
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Program terminated unexpectedly ({ApplicationContext})!", EndpointName);
+    return 1;
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+
+IConfiguration GetConfiguration()
+{
+    var builder = new ConfigurationBuilder()
+        .SetBasePath(Directory.GetCurrentDirectory())
+        .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+        .AddEnvironmentVariables();
+
+    return builder.Build();
+}
+
+Serilog.ILogger CreateSerilogLogger(IConfiguration configuration, string applicationContext)
+{
+    string logstashUrl = configuration["Serilog:LogstashUrl"];
+
+    return new Serilog.LoggerConfiguration()
+        .MinimumLevel.Verbose()
+        .Enrich.WithProperty("ApplicationContext", applicationContext)
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.Http(string.IsNullOrWhiteSpace(logstashUrl) ? "http://logstash:8080" : logstashUrl, null)
+        .ReadFrom.Configuration(configuration)
+        .CreateLogger();
+}
+
+void ConfigureNServiceBusLogging()
+{
+    var extensionsLoggerFactory = new Serilog.Extensions.Logging.SerilogLoggerFactory();
+    var nservicebusLoggerFactory = new NServiceBus.Extensions.Logging.ExtensionsLoggerFactory(extensionsLoggerFactory);
+    NServiceBus.Logging.LogManager.UseFactory(nservicebusLoggerFactory);
+}
+
+IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration)
+{
+    var connection = @"Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100;Trust Server Certificate=True";
+
+    return Host.CreateDefaultBuilder(args)
+        .UseConsoleLifetime()
+        .ConfigureAppConfiguration(x => x.AddConfiguration(configuration))
+        .ConfigureLogging(logging =>
+        {
+            logging.AddConsole();
+        })
+        .UseNServiceBus(ctx =>
+        {
+            // TODO: consider moving common endpoint configuration into a shared project
+            // for use by all endpoints in the system
+
+            var endpointConfiguration = new EndpointConfiguration(EndpointName);
+
+            endpointConfiguration.UseSerialization<NewtonsoftSerializer>();
+
+            endpointConfiguration.DefineCriticalErrorAction(OnCriticalError);
+
+            var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+            transport.ConnectionString(connection);
+            transport.DefaultSchema("dbo");
+            transport.UseSchemaForQueue("error", "dbo");
+            transport.UseSchemaForQueue("audit", "dbo");
+
+            var subscriptions = transport.SubscriptionSettings();
+            subscriptions.DisableSubscriptionCache();
+
+            subscriptions.SubscriptionTableName(
+                tableName: "Subscriptions",
+                schemaName: "dbo");
+
+            var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+            persistence.ConnectionBuilder(
+                connectionBuilder: () =>
+                {
+                    return new SqlConnection(connection);
+                });
+            var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+            dialect.Schema(ApplicationDbContext.DefaultSchema);
+            persistence.TablePrefix("");
+
+            endpointConfiguration.EnableOutbox();
+
+            endpointConfiguration.EnableInstallers();
+
+            return endpointConfiguration;
+        })
+        .UseSerilog()
+        .ConfigureServices(services =>
+        {
+            services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                options.UseSqlServer(connection,
+                        sqlServerOptionsAction: sqlOptions =>
+                           {
+                               sqlOptions.MigrationsAssembly(typeof(Program).Assembly.GetName().Name);
+                               sqlOptions.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+                           });
+            });
+        });
+}
+
+async Task OnCriticalError(ICriticalErrorContext context)
+{
+    try
+    {
+        await context.Stop();
+    }
+    finally
+    {
+        FailFast($"Critical error, shutting down: {context.Error}", context.Exception);
+    }
+}
+
+void FailFast(string message, Exception exception)
+{
+    try
+    {
+        Log.Fatal(message, exception);
+        Log.CloseAndFlush();
+    }
+    finally
+    {
+        Environment.FailFast(message, exception);
+    }
+}
+
+public partial class Program
+{
+    private const string EndpointName = "NServiceBusEndpoint";
+}
+````
+
+- 'ApplicationDbContext'
+````csharp
+namespace NServiceBusEndpoint.Infrastructure;
+
+public class ApplicationDbContext : DbContext
+{
+    public const string DefaultSchema = "NServiceBusEndpoint";
+
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+    {
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema(DefaultSchema);
+    }
+}
+````
+
+- 'ApplicationDbContextDesignFactory.cs'
+````csharp
+namespace NServiceBusEndpoint.Infrastructure;
+
+public class ApplicationDbContextDesignFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
+{
+    public ApplicationDbContext CreateDbContext(string[] args)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlServer("Server=.;Initial Catalog=Messaging;Integrated Security=True");
+
+        return new ApplicationDbContext(optionsBuilder.Options);
+    }       
+}
+````
 
 ## Refactorings
 
