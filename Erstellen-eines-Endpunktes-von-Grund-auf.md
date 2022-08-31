@@ -1244,5 +1244,49 @@ namespace NServiceBusEndpoint
 
 Wir schreiben das Jahr 2022 und da wir in dem Projekt als Zielframework .NET 6.0 einsetzen, können und wollen wir auch von den neuesten Änderungen wie z.B. der Minimal-API profitieren und das Projekt entsprechend modifizieren.
 
-Bevor wir das Projekt als weiter ergänzen und verbessern, macht es Sinn, diesen Schritt vorher zu realisieren.
-Dazu gehen wir wie folgt vor:
+Bevor wir das Projekt also weiter ergänzen und verbessern, macht es Sinn, dies zunächst durchzuführen.
+Dazu führen wir folge Schritte aus:
+1. Verwendung von global usings
+    1. Erstellen einer 'GlobalUsings.cs'      
+
+       Einfach eine neue Codedatei 'GlobalUsings.cs' dem Projekt hinzufügen
+    1. Ersetzen der using-Anweisungen aus Program.cs
+
+       Hierzu einfach die using-Anweisungen aus 'Program.cs' ausschneiden und in 'GlobalUsings.cs' einfügen. Anschließend das 'global' Keyword vor jeder using-Anweisung einfügen.
+1. Refactoring der Program.cs
+    1. Entfernen der namespace-Anweisung
+
+    Die namespace-Anweisung und die dazugehörigen Klammern entfernen und die Codedatei neu formatieren.
+    1. Deklaration der Klasse 'Program' auf partial ändern
+
+    Dazu die Deklaration entsprechend um das partial Keyword erweitern
+    1. Herauslösen der Methoden aus der Klasse 'Program'
+        1. Methode 'Main'
+            - Inhalt aus der Methode 'Main' kopieren und an den Anfang der Datei einfügen
+            - Löschen der Methode 'Main'
+        1. Methode 'GetConfiguration'
+            - Methode komplett vor die Klasse 'Program' verschieben
+        1. Methode 'CreateSerilogLogger'
+            - Methode komplett vor die Klasse 'Program' verschieben
+            - 'this' Keyword aus Parameterliste entfernen
+            - Aufruf anpassen
+                ````csharp
+                Log.Logger = CreateSerilogLogger(configuration, EndpointName);
+                ````
+        1. Methode 'ConfigureNServiceBusLogging'
+            - Methode komplett vor die Klasse 'Program' verschieben
+        1. Methode 'CreateHostBuilder'
+            - Methode komplett vor die Klasse 'Program' verschieben
+        1. Methode 'OnCriticalError'
+            - Methode komplett vor die Klasse 'Program' verschieben
+        1. Methode 'Fail'
+            - Methode komplett vor die Klasse 'Program' verschieben
+
+## Refactorings
+
+### Auslagern der Endpunktkonfiguration
+### Auslagern der Logging-Konfiguration für NServiceBUs
+
+## Ergänzungen
+
+### Health-Checks
