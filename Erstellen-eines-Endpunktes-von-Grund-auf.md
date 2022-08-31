@@ -1239,81 +1239,10 @@ namespace NServiceBusEndpoint
   }
 }
 ````
-- 'docker-compose.yml'
-````yml
-version: '3.4'
-
-services:
-  sqldb:
-    image: "mcr.microsoft.com/mssql/server"
-    ports:
-      - "1533:1433"
-    environment:
-      SA_PASSWORD: "P@ssw0rd!#"
-      ACCEPT_EULA: "Y"
-
-  elasticsearch:
-    image: ${DOCKER_REGISTRY}/elk-workshop.elasticsearch
-    build:
-      context: elk/elasticsearch/
-
-  logstash:
-    image: ${DOCKER_REGISTRY}/elk-workshop.logstash
-    build:
-      context: elk/logstash/
-    depends_on:
-      - elasticsearch
-
-  kibana:
-    image: ${DOCKER_REGISTRY}/elk-workshop.kibana
-    build:
-      context: elk/kibana/
-    depends_on:
-      - elasticsearch
-
-  nservicebusendpoint:
-    image: ${DOCKER_REGISTRY-}nservicebusendpoint
-    build:
-      context: .
-      dockerfile: NServiceBusEndpoint/Dockerfile
-    depends_on:
-      - sqldb
-      - logstash
-````
-
-- 'docker-compose.override.yml'
-````yml
-version: '3.4'
-
-services:
-  elasticsearch:
-    environment:
-      ES_JAVA_OPTS: "-Xmx256m -Xms256m"
-    ports:
-      - "9200:9200"
-      - "9300:9300"
-    volumes:
-      - ./elk/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
-      - type: volume
-        source: elasticsearch-data
-        target: /usr/share/elasticsearch/data
-
-  logstash:
-    environment:
-      LS_JAVA_OPTS: "-Xmx256m -Xms256m"
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./elk/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
-      - ./elk/logstash/pipeline:/usr/share/logstash/pipeline:ro
-
-  kibana:
-    ports:
-      - "5601:5601"
-    volumes:
-      - ./elk/kibana/config/:/usr/share/kibana/config:ro
-````
 
 ## Umbau des Projektes auf .NET 6.0
 
-Da wir in dem Projekt als Zielframework .NET 6.0 einsetzen, können und wollen wir auch von den neuesten Änderungen profitzieren und das Projekt entsprechend modifizieren.
+Wir schreiben das Jahr 2022 und da wir in dem Projekt als Zielframework .NET 6.0 einsetzen, können und wollen wir auch von den neuesten Änderungen wie z.B. der Minimal-API profitieren und das Projekt entsprechend modifizieren.
+
+Bevor wir das Projekt als weiter ergänzen und verbessern, macht es Sinn, diesen Schritt vorher zu realisieren.
+Dazu gehen wir wie folgt vor:
