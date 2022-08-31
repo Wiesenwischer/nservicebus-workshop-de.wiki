@@ -1257,30 +1257,36 @@ Dazu führen wir folge Schritte aus:
     1. Entfernen der namespace-Anweisung
 
     Die namespace-Anweisung und die dazugehörigen Klammern entfernen und die Codedatei neu formatieren.
-    1. Deklaration der Klasse 'Program' auf partial ändern
+    1. Deklaration der Klasse 'Program' partial ändern
 
-    Dazu die Deklaration entsprechend um das partial Keyword erweitern
+    Dazu die Deklaration entsprechend von static auf partial abändern.
     1. Herauslösen der Methoden aus der Klasse 'Program'
         1. Methode 'Main'
             - Inhalt aus der Methode 'Main' kopieren und an den Anfang der Datei einfügen
             - Löschen der Methode 'Main'
         1. Methode 'GetConfiguration'
             - Methode komplett vor die Klasse 'Program' verschieben
+            - Methode nicht mehr als statisch deklarieren
         1. Methode 'CreateSerilogLogger'
             - Methode komplett vor die Klasse 'Program' verschieben
             - 'this' Keyword aus Parameterliste entfernen
+            - Methode nicht mehr als statisch deklarieren
             - Aufruf anpassen
                 ````csharp
                 Log.Logger = CreateSerilogLogger(configuration, EndpointName);
                 ````
         1. Methode 'ConfigureNServiceBusLogging'
             - Methode komplett vor die Klasse 'Program' verschieben
+            - Methode nicht mehr als statisch deklarieren
         1. Methode 'CreateHostBuilder'
             - Methode komplett vor die Klasse 'Program' verschieben
+            - Methode nicht mehr als statisch deklarieren
         1. Methode 'OnCriticalError'
             - Methode komplett vor die Klasse 'Program' verschieben
+            - Methode nicht mehr als statisch deklarieren
         1. Methode 'Fail'
             - Methode komplett vor die Klasse 'Program' verschieben
+            - Methode nicht mehr als statisch deklarieren
 
 ## Refactorings
 
