@@ -44,6 +44,18 @@ Da unsere Lösung in den nachfolgenden Schritten um weitere Container-Lösungen 
 Danach ist das neu erstelle Projekt 'docker-compose' unser Startprojekt. Mittels F5 können somit alle relevanten Projekte mit angehängtem Debugger aus Visual Studio heraus gestartet werden.
 > Sollte das Projekt 'docker-compose' nicht als Startprojekt festgelegt sein, sollte dies jetzt über das Kontextmenü entsprechend neu festgelegt werden. Dazu das Kontextmenü auf dem Projekt 'docker-compose' aufrufen und 'Als Startprojekt festlegen' wählen.
 
+Die 'docker-compose.override.yml' ergänzen wir zudem noch wie folgt:
+````yml
+version: '3.4'
+
+services:
+  nservicebusendpoint:
+    environment:
+      - DOTNET_ENVIRONMENT=Development
+
+````
+Dies setzt den Namen des Hosting-Environment entsprechend auf 'Development'.
+
 ## Abarbeiten der TODOs
 
 ### 1. TODO: consider moving common endpoint configuration into a shared project
@@ -168,20 +180,24 @@ Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastru
 Wir ergänzen unsere Infrastruktur um einen Docker-Container, der eine Instanz des Sql-Servers für unsere Entwicklung bereitstellt.
 In einer späteren Produktionsumgebung sollte dieser durch eine entsprechende Hochverfügbarkeitslösung in der jeweiligen Infrastruktur bereitgestellt werden. Hierzu verwenden wir eine Verbindungszeichenfolge, die zur Laufzeit entsprechend konfiguriert werden kann.
 
-Um den Sql-Server zu unserer Docker-Infrastruktur hinzuzufügen fügen wir im Abschnitt 'services' folgenden Eintrag vor dem Eintrag 'nservicebusendpoint' ein:
+Um den Sql-Server zu unserer Docker-Infrastruktur hinzuzufügen fügen wir im Abschnitt 'services' folgenden Eintrag vor dem Eintrag 'nservicebusendpoint' in der docker-compose.yml' ein:
 ````yml
   sqldb:
     image: "mcr.microsoft.com/mssql/server"
-    environment:
-      SA_PASSWORD: "P@ssw0rd!#"
-      ACCEPT_EULA: "Y"
 ````
-
-Zudem ergänzen wir den Eintrag 'nservicebusendpoint' um folgende Zeilen:
+Auch ergänzen wir den Eintrag 'nservicebusendpoint' um folgende Zeilen:
 ````yml
     depends_on:
       - sqldb
 ````
+Zudem ergänzen wir die 'docker-compose.override.yml' ebenfalls um den Eintrag für den Sql-Server:
+````yml
+  sqldb:
+    ports:
+      - "1533:1433"
+    environment:
+      SA_PASSWORD: "P@ssw0rd!#"
+      ACCEPT_EULA: "Y"````
 
 Die komplette 'docker-compose.yml' sollte nun wie folgt aussehen:
 ````yml
@@ -190,9 +206,6 @@ version: '3.4'
 services:
   sqldb:
     image: "mcr.microsoft.com/mssql/server"
-    environment:
-      SA_PASSWORD: "P@ssw0rd!#"
-      ACCEPT_EULA: "Y"
 
   nservicebusendpoint:
     image: ${DOCKER_REGISTRY-}nservicebusendpoint
@@ -201,6 +214,22 @@ services:
       dockerfile: NServiceBusEndpoint/Dockerfile
     depends_on:
       - sqldb
+````
+Und die 'cocker-compose.override.yml' wie folgt:
+````yml
+version: '3.4'
+
+services:
+  sqldb:
+    ports:
+      - "1533:1433"
+    environment:
+      SA_PASSWORD: "P@ssw0rd!#"
+      ACCEPT_EULA: "Y"
+
+  nservicebusendpoint:
+    environment:
+      - DOTNET_ENVIRONMENT=Development
 ````
 #### Hinzufügen des entsprechenden NuGet-Pakets
 
