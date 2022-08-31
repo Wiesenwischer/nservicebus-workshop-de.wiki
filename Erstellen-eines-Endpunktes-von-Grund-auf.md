@@ -1510,7 +1510,12 @@ public class ApplicationDbContextDesignFactory : IDesignTimeDbContextFactory<App
 }
 ````
 
+> Anmerkung: Die Datei 'HostExtensions.cs' passen wir in diesem Schritt noch nicht an, da wir in einem der nächsten Schritte diese in ein eigenständiges Projekt auslagern. 
+
 ## Refactorings
+
+### Auslagern der HostExtensions als eigenständigen Building-Block
+
 
 ### Auslagern der Endpunktkonfiguration
 ### Auslagern der Logging-Konfiguration für NServiceBUs
