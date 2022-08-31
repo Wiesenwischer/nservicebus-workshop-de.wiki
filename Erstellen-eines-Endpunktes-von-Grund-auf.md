@@ -197,12 +197,12 @@ Zudem ergänzen wir die 'docker-compose.override.yml' ebenfalls um den Eintrag f
       - "1533:1433"
     environment:
       SA_PASSWORD: "P@ssw0rd!#"
-      ACCEPT_EULA: "Y"````
+      ACCEPT_EULA: "Y"
+````
 
 Die komplette 'docker-compose.yml' sollte nun wie folgt aussehen:
 ````yml
 version: '3.4'
-
 services:
   sqldb:
     image: "mcr.microsoft.com/mssql/server"
