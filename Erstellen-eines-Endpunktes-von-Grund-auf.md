@@ -203,6 +203,7 @@ Zudem ergänzen wir die 'docker-compose.override.yml' ebenfalls um den Eintrag f
 Die komplette 'docker-compose.yml' sollte nun wie folgt aussehen:
 ````yml
 version: '3.4'
+
 services:
   sqldb:
     image: "mcr.microsoft.com/mssql/server"
