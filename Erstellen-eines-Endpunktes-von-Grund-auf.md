@@ -1516,6 +1516,89 @@ public class ApplicationDbContextDesignFactory : IDesignTimeDbContextFactory<App
 
 ### Auslagern der HostExtensions als eigenständigen Building-Block
 
+Dir Erweiterungsmethode für das Ausführen der Migration beim Anwendungsstart 'MigrateDbContext' ist bereist so geschrieben, dass diese Wiederverwendbar auch in anderen Endpunkten und Projekten ist. Wie lagern diese, um Code-Duplikation in Zukunft zu vermeiden, deshalb in ein extra Projekt aus.
+Hierauf können dann andere Endpunkte und Projekte innerhalb unserer Servicegrenze verweisen.
+
+> Hinweis: Da jeder Microservice in sich autonom sein soll, ist es keine gute Idee, den Code über Servicegrenzen hinweg zu teilen. 
+Änderungen an dem Code würden sich dann direkt auf andere Services auswirken. Wenn man die Funktionalität über die Servicegrenze hinaus wiederverwenden möchte, sollte dies über die Bereitstellung eines separaten NuGet-Paketes erfolgen. Dieses kann entsprechend eigenständig weiterentwickelt und versioniert werden und es kann dann für jeden Service entschieden werden, ob man z.B. auf eine neuere Version aktualisiert.
+
+Um die Funktionalität auszulagen gehen wir wie folgt vor:
+1. Erstellen eines Unterordners 'BuildingBlocks' im Ordner 'src'
+1. Erstellen einer neuen Klassenbibliothek (net60) im neu erstellten Ordner mit dem Namen 'Hosting.Customization'
+    - Hinzufügen folgender Paketreferenzen:
+        - Microsoft.Data.SqlClient
+        - Microsoft.EntwityFrameworkCore'
+        - Microsoft.EntityFrameworkCore.SqlServer
+        - Polly 
+    - Erstellen einer GlobalUsings.cs for folgendem Inhalt:
+    ````csharp'
+    global using Microsoft.Data.SqlClient;
+    global using Microsoft.EntityFrameworkCore;
+    global using Microsoft.Extensions.DependencyInjection;
+    global using Microsoft.Extensions.Hosting;
+    global using Microsoft.Extensions.Logging;
+    global using Polly;
+    ````
+    - Kopieren der Hosting.Extensions.cs in unser neues Projekt 'Hosting.Customization'
+    - Anpassen der Hosting.Extensions.cs
+    ````csharp
+    namespace Microsoft.Extensions.Hosting
+    {
+        public static class HostExtensions
+        {
+            public static IHost MigrateDbContext<TContext>(this IHost webHost, Action<TContext, IServiceProvider> seeder) where TContext : DbContext
+            {
+                using (var scope = webHost.Services.CreateScope())
+                {
+                    var services = scope.ServiceProvider;
+
+                    var logger = services.GetRequiredService<ILogger<TContext>>();
+
+                    var context = services.GetRequiredService<TContext>();
+
+                    try
+                    {
+                        logger.LogInformation("Migrating database associated with context {DbContextName}", typeof(TContext).Name);
+
+                        var retry = Policy.Handle<SqlException>()
+                            .WaitAndRetry(new TimeSpan[]
+                        {
+                            TimeSpan.FromSeconds(3),
+                            TimeSpan.FromSeconds(5),
+                            TimeSpan.FromSeconds(8),
+                        });
+
+                        retry.Execute(() => InvokeSeeder(seeder, context, services));
+
+                        logger.LogInformation("Migrated database associated with context {DbContextName}", typeof(TContext).Name);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "An error occurred while migrating the database used on context {DbContextName}", typeof(TContext).Name);
+                    }
+                }
+
+                return webHost;
+            }
+
+            private static void InvokeSeeder<TContext>(Action<TContext, IServiceProvider> seeder, TContext context, IServiceProvider services)
+                where TContext : DbContext
+            {
+                context.Database.Migrate();
+                seeder(context, services);
+            }
+        }
+    }
+    ````
+    - Löschen der Datei Class1.cs
+1. Anpassen des Endpunkt-Projektes an unsere Änderungen
+    - Löschen der Hosting.Extensions.cs im Endpunkt-Projekt 'NServiceBusEndpoint'
+    - Entfernen von der global using Anweisung von 'Microsoft.AspNetCore.Hosting' aus 'GlobalUsings.cs'
+    - Entfernen der Paketreferenz auf 'Microsoft.Data.SqlClient' 
+    - Entfernen der Paketreferenz auf 'Polly'
+    - Verweis auf unsere Klassenbibliothek 'Hosting.Customization' hinzufügen
+
+> Anmerkung: Durch die o.a. Änderungen haben wir auch den Namensraum unserer Eweiterunghsmethode angepasst. Diese ist jetzt im gleichen Namenraum 'Microsoft.Hosting.Extensions' wie das Interface 'IHost'. Das ist sinnvoll, da die Erweiterungsmethode wenn man auf das Projekt verweist dann direkt verwendet werden kann - ohne extra einen Namensraum aufzunehmen - und über IntelliSense auch angezeigt wird.
 
 ### Auslagern der Endpunktkonfiguration
 ### Auslagern der Logging-Konfiguration für NServiceBUs
