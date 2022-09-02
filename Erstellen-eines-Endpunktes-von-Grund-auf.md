@@ -1247,32 +1247,32 @@ Wir schreiben das Jahr 2022 und da wir in dem Projekt als Zielframework .NET 6.0
 Bevor wir das Projekt also weiter ergänzen und verbessern, macht es Sinn, dies zunächst durchzuführen.
 Dazu führen wir die u.a. Schritte aus. 
 1. Verwendung von global usings
-    1. Erstellen einer 'GlobalUsings.cs'      
+    1. Erstellen einer `GlobalUsings.cs`
 
-       Einfach eine neue Codedatei 'GlobalUsings.cs' dem Projekt hinzufügen
+       Einfach eine neue Codedatei `GlobalUsings.cs` dem Projekt hinzufügen
     1. Ersetzen der using-Anweisungen aus Program.cs
 
-       Hierzu einfach die using-Anweisungen aus 'Program.cs' ausschneiden und in 'GlobalUsings.cs' einfügen. Anschließend das 'global' Keyword vor jeder using-Anweisung einfügen.
+       Hierzu einfach die using-Anweisungen aus `Program.cs` ausschneiden und in `GlobalUsings.cs` einfügen. Anschließend das `global` Keyword vor jeder using-Anweisung einfügen.
     1. Erweitern der global using Anweisungen um:
       
-       - Microsoft.EntityFrameworkCore.Design
-1. Refactoring der Program.cs
+       - `Microsoft.EntityFrameworkCore.Design`
+1. Refactoring der `Program.cs`
     1. Entfernen der namespace-Anweisung
 
     Die namespace-Anweisung und die dazugehörigen Klammern entfernen und die Codedatei neu formatieren.
-    1. Deklaration der Klasse 'Program' partial ändern
+    1. Deklaration der Klasse `Program` partial ändern
 
-    Dazu die Deklaration entsprechend von static auf partial abändern.
-    1. Herauslösen der Methoden aus der Klasse 'Program'
-        1. Methode 'Main'
-            - Inhalt aus der Methode 'Main' kopieren und an den Anfang der Datei einfügen
-            - Löschen der Methode 'Main'
-        1. Methode 'GetConfiguration'
-            - Methode komplett vor die Klasse 'Program' verschieben
+    Dazu die Deklaration entsprechend von `static` auf `partial` abändern.
+    1. Herauslösen der Methoden aus der Klasse `Program`
+        1. Methode `Main`
+            - Inhalt aus der Methode `Main` kopieren und an den Anfang der Datei einfügen
+            - Löschen der Methode `Main`
+        1. Methode `GetConfiguration`
+            - Methode komplett vor die Klasse `Program` verschieben
             - Methode nicht mehr als statisch deklarieren
-        1. Methode 'CreateSerilogLogger'
-            - Methode komplett vor die Klasse 'Program' verschieben
-            - 'this' Keyword aus Parameterliste entfernen
+        1. Methode `CreateSerilogLogger`
+            - Methode komplett vor die Klasse `Program` verschieben
+            - `this` Keyword aus Parameterliste entfernen
             - Methode nicht mehr als statisch deklarieren
             - Aufruf anpassen
                 ````csharp
@@ -1300,7 +1300,7 @@ Dazu führen wir die u.a. Schritte aus.
     1. Umstellung auf dateibezogenen Namensraum
 
 Hier die schlussendlich die Code-Dateien im Gesamten zum Vergleich:
-- 'GlobalUsings.cs'
+- `GlobalUsings.cs`
 ````csharp
 global using Microsoft.AspNetCore.Hosting;
 global using Microsoft.Data.SqlClient;
@@ -1318,8 +1318,8 @@ global using System.IO;
 global using System.Threading.Tasks;
 ````
 
-- 'Program.cs'
-````charp
+- `Program.cs`
+````csharp
 var configuration = GetConfiguration();
 Log.Logger = CreateSerilogLogger(configuration, EndpointName);
 ConfigureNServiceBusLogging();
@@ -1475,7 +1475,7 @@ public partial class Program
 }
 ````
 
-- 'ApplicationDbContext'
+- `ApplicationDbContext`
 ````csharp
 namespace NServiceBusEndpoint.Infrastructure;
 
@@ -1494,7 +1494,7 @@ public class ApplicationDbContext : DbContext
 }
 ````
 
-- 'ApplicationDbContextDesignFactory.cs'
+- `ApplicationDbContextDesignFactory.cs`
 ````csharp
 namespace NServiceBusEndpoint.Infrastructure;
 
@@ -1510,27 +1510,27 @@ public class ApplicationDbContextDesignFactory : IDesignTimeDbContextFactory<App
 }
 ````
 
-> Anmerkung: Die Datei 'HostExtensions.cs' passen wir in diesem Schritt noch nicht an, da wir in einem der nächsten Schritte diese in ein eigenständiges Projekt auslagern. 
+> Anmerkung: Die Datei `HostExtensions.cs` passen wir in diesem Schritt noch nicht an, da wir in einem der nächsten Schritte diese in ein eigenständiges Projekt auslagern. 
 
 ## Refactorings
 
 ### Auslagern der HostExtensions als eigenständigen Building-Block
 
-Dir Erweiterungsmethode für das Ausführen der Migration beim Anwendungsstart 'MigrateDbContext' ist bereist so geschrieben, dass diese Wiederverwendbar auch in anderen Endpunkten und Projekten ist. Wie lagern diese, um Code-Duplikation in Zukunft zu vermeiden, deshalb in ein extra Projekt aus.
+Dir Erweiterungsmethode für das Ausführen der Migration beim Anwendungsstart `MigrateDbContext` ist bereist so geschrieben, dass diese Wiederverwendbar auch in anderen Endpunkten und Projekten ist. Wie lagern diese, um Code-Duplikation in Zukunft zu vermeiden, deshalb in ein extra Projekt aus.
 Hierauf können dann andere Endpunkte und Projekte innerhalb unserer Servicegrenze verweisen.
 
 > Hinweis: Da jeder Microservice in sich autonom sein soll, ist es keine gute Idee, den Code über Servicegrenzen hinweg zu teilen. 
 Änderungen an dem Code würden sich dann direkt auf andere Services auswirken. Wenn man die Funktionalität über die Servicegrenze hinaus wiederverwenden möchte, sollte dies über die Bereitstellung eines separaten NuGet-Paketes erfolgen. Dieses kann entsprechend eigenständig weiterentwickelt und versioniert werden und es kann dann für jeden Service entschieden werden, ob man z.B. auf eine neuere Version aktualisiert.
 
-Um die Funktionalität auszulagen gehen wir wie folgt vor:
-1. Erstellen eines Unterordners 'BuildingBlocks' im Ordner 'src'
-1. Erstellen einer neuen Klassenbibliothek (net60) im neu erstellten Ordner mit dem Namen 'Hosting.Customization'
+Um die Funktionalität auszulagern gehen wir wie folgt vor:
+1. Erstellen eines Unterordners `BuildingBlocks` im Ordner `src`
+1. Erstellen einer neuen Klassenbibliothek (net60) im neu erstellten Ordner mit dem Namen `Hosting.Customization`
     - Hinzufügen folgender Paketreferenzen:
-        - Microsoft.Data.SqlClient
-        - Microsoft.EntwityFrameworkCore'
-        - Microsoft.EntityFrameworkCore.SqlServer
-        - Polly 
-    - Erstellen einer GlobalUsings.cs for folgendem Inhalt:
+        - `Microsoft.Data.SqlClient`
+        - `Microsoft.EntwityFrameworkCore`
+        - `Microsoft.EntityFrameworkCore.SqlServer`
+        - `Polly`
+    - Erstellen einer `GlobalUsings.cs` for folgendem Inhalt:
     ````csharp'
     global using Microsoft.Data.SqlClient;
     global using Microsoft.EntityFrameworkCore;
@@ -1538,8 +1538,8 @@ Um die Funktionalität auszulagen gehen wir wie folgt vor:
     global using Microsoft.Extensions.Logging;
     global using Polly;
     ````
-    - Kopieren der Hosting.Extensions.cs in unser neues Projekt 'Hosting.Customization'
-    - Anpassen der Hosting.Extensions.cs
+    - Kopieren der `Hosting.Extensions.cs` in unser neues Projekt `Hosting.Customization`
+    - Anpassen der `Hosting.Extensions.cs`
     ````csharp
     namespace Microsoft.Extensions.Hosting
     {
@@ -1589,18 +1589,18 @@ Um die Funktionalität auszulagen gehen wir wie folgt vor:
         }
     }
     ````
-    - Löschen der Datei Class1.cs
+    - Löschen der Datei `Class1.cs`
 1. Anpassen des Endpunkt-Projektes an unsere Änderungen
-    - Löschen der Hosting.Extensions.cs im Endpunkt-Projekt 'NServiceBusEndpoint'
-    - Entfernen von der global using Anweisung von 'Microsoft.AspNetCore.Hosting' aus 'GlobalUsings.cs'
-    - Entfernen der Paketreferenz auf 'Microsoft.Data.SqlClient' 
-    - Entfernen der Paketreferenz auf 'Polly'
-    - Verweis auf unsere Klassenbibliothek 'Hosting.Customization' hinzufügen
+    - Löschen der `Hosting.Extensions.cs` im Endpunkt-Projekt `NServiceBusEndpoint`
+    - Entfernen von der `global using` Anweisung von `Microsoft.AspNetCore.Hosting` aus `GlobalUsings.cs`
+    - Entfernen der Paketreferenz auf `Microsoft.Data.SqlClient`
+    - Entfernen der Paketreferenz auf `Polly`
+    - Verweis auf unsere Klassenbibliothek `Hosting.Customization` hinzufügen
 
-> Anmerkung: Durch die o.a. Änderungen haben wir auch den Namensraum unserer Eweiterunghsmethode angepasst. Diese ist jetzt im gleichen Namenraum 'Microsoft.Hosting.Extensions' wie das Interface 'IHost'. Das ist sinnvoll, da die Erweiterungsmethode wenn man auf das Projekt verweist dann direkt verwendet werden kann - ohne extra einen Namensraum aufzunehmen - und über IntelliSense auch angezeigt wird.
+> Anmerkung: Durch die o.a. Änderungen haben wir auch den Namensraum unserer Eweiterunghsmethode angepasst. Diese ist jetzt im gleichen Namenraum `Microsoft.Hosting.Extensions` wie das Interface `IHost`. Das ist sinnvoll, da die Erweiterungsmethode wenn man auf das Projekt verweist dann direkt verwendet werden kann - ohne extra einen Namensraum aufzunehmen - und über IntelliSense auch angezeigt wird.
 
 ### Auslagern der Endpunktkonfiguration
-### Auslagern der Logging-Konfiguration für NServiceBUs
+### Auslagern der Logging-Konfiguration für NServiceBus
 
 ## Ergänzungen
 
