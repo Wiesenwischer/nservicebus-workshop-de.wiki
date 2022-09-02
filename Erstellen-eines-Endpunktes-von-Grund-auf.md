@@ -1,4 +1,4 @@
-## Vorbereitung
+# Vorbereitung
 
 Wir beginnen damit eine leere Projektmappe in Visual Studio zu erstellen.
 Anschließend erstellen wir einen neuen Endpunkt mithilfe einer von Particluar bereitgestellten Vorlage, welchen wir dann entsprechend unseren Anforderungen an einen produktionreifen Endpunkt anpassen und erweitern.
@@ -1599,6 +1599,21 @@ Um die Funktionalität auszulagern gehen wir wie folgt vor:
 
 > Anmerkung: Durch die o.a. Änderungen haben wir auch den Namensraum unserer Eweiterunghsmethode angepasst. Diese ist jetzt im gleichen Namenraum `Microsoft.Hosting.Extensions` wie das Interface `IHost`. Das ist sinnvoll, da die Erweiterungsmethode wenn man auf das Projekt verweist dann direkt verwendet werden kann - ohne extra einen Namensraum aufzunehmen - und über IntelliSense auch angezeigt wird.
 
+### Verbindungszeichenfolge konfigurierbar
+
+Die Verbindungszeichenfolge ist derzeit noch kodiert. Mit den folgen den Schritten werden wir diese aus der Konfiguration auslesen:
+- Definieren einer Konstanten für den Namen der Verbindungszeichenfolge
+    Dazu erweitern wir die Klasse `Program` un eine Kontante
+    ````csharp
+    private const string TransportConnectionStringName = "ServiceBus";
+    ````
+- Auslesen und Verwenden der Verbindungszeichenfolge
+    Für den Transport sowie die Persistenz setzen wir die konfigurierbare Verbindungszeichenfolge
+    ````csharp
+    transport.ConnectionString(configuration.GetConnectionString(TransportConnectionStringName));
+    ...
+    return new SqlConnection(configuration.GetConnectionString(TransportConnectionStringName));
+    ````   
 ### Auslagern der Endpunktkonfiguration
 ### Auslagern der Logging-Konfiguration für NServiceBus
 
