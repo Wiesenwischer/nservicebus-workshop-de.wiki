@@ -10,9 +10,9 @@ dotnet new --install ParticularTemplates
 
 ## Erstellen einer Projektmappe und Anlegen des Projektes
 
-### 1. Erstellen einer Projektmappe 'Microservices-Templates'
-- Erstellen eines Unterverzeichnisses 'src'. 
-- Starten von Visual Studio und eine neue leere Projektmappe mit dem Namen 'Microservices-Templates' anlegen.
+### 1. Erstellen einer Projektmappe `Microservices-Templates`
+- Erstellen eines Unterverzeichnisses `src`. 
+- Starten von Visual Studio und eine neue leere Projektmappe mit dem Namen `Microservices-Templates` anlegen.
 
 ### 2. Erstellen des Projektes für den Endpunkt und hinzufügen zur Projektmappe
 ````
@@ -21,12 +21,12 @@ dotnet sln add "NServiceBusEndpoint/NServiceBusEndpoint.csproj"
 ````
 
 ### 3. Anpassen des Zielframeworks in der Projektdatei
-Als TargetFramework legen wir 'net60' fest.
+Als TargetFramework legen wir `net60` fest.
 
 ## Hinzufügen der Docker-Unterstützung
 
 ### Docker-Unterstützung zum Projekt hinzufügen
-- Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf dem Projekt 'NServiceBusEndpoint' das Kontextmenü aufrufen und 
+- Zum Hinzufügen der Docker-Unterstützung im Projektmappen-Explorer auf dem Projekt `NServiceBusEndpoint` das Kontextmenü aufrufen und 
 'Hinzufügen\\Docker-Unterstützung...' wählen
 - Als Zielbetriebssystem 'Linux' wählen
 - Die Abfrage ob die bereits vorhandene Datei 'Dockerfile' überschrieben werden soll mit 'Ja' beantworten. Somit wird durch Visual Studio eine neue Datei erstellt, die bereits alle Anpassungen für das .NET-Framework 6.0 beinhaltet. Danach kann über 'F5' das Projekt gebaut und als Docker-Container gestartet werden.
@@ -44,7 +44,7 @@ Da unsere Lösung in den nachfolgenden Schritten um weitere Container-Lösungen 
 Danach ist das neu erstelle Projekt 'docker-compose' unser Startprojekt. Mittels F5 können somit alle relevanten Projekte mit angehängtem Debugger aus Visual Studio heraus gestartet werden.
 > Sollte das Projekt 'docker-compose' nicht als Startprojekt festgelegt sein, sollte dies jetzt über das Kontextmenü entsprechend neu festgelegt werden. Dazu das Kontextmenü auf dem Projekt 'docker-compose' aufrufen und 'Als Startprojekt festlegen' wählen.
 
-Die 'docker-compose.override.yml' ergänzen wir zudem noch wie folgt:
+Die `docker-compose.override.yml` ergänzen wir zudem noch wie folgt:
 ````yml
 version: '3.4'
 
@@ -66,7 +66,7 @@ Dieses ToDo erinnert uns daran, darüber nachzudenken, die Konfigurationsanweisu
 
 Da unser Projekt ein Template werden soll, ist der Endpunktname zunächst noch nicht so relevant. Generell den Projektnamen als Endpunktnamen zu verwenden ist durchaus keine schlechte Idee. Um den Code jedoch etwas aufgeräumter zu gestalten, machen wir hier ein Refactoring und lagern die Zeichenfolge in eine Konstante aus. Danach ist dieses ToDo für uns erledigt. 
 Das Refactoring besteht aus den folgenden Schritten:
-- Hinzufügen der Konstante zu der Klasse 'Program'
+- Hinzufügen der Konstante zu der Klasse `Program`
 ````csharp
 private const string EndpointName = "NServiceBusEndpoint";
 ````
@@ -74,7 +74,7 @@ private const string EndpointName = "NServiceBusEndpoint";
 ````csharp
 var endpointConfiguration = new EndpointConfiguration(EndpointName);
 ````
-Danach sollte der Code in 'Program.cs' wie folgt aussehen:
+Danach sollte der Code in `Program.cs` wie folgt aussehen:
 ````csharp
 using System;
 using System.Diagnostics;
@@ -174,13 +174,13 @@ Dieses ToDo ist schnell erfüllt. Über das Template wird bereits der Newtonsoft
 
 ### 4. TODO: choose a durable transport for production
 
-Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastruktur bereits auf den SQL-Server setzen, bietet sich als Transport der 'SqlServerTransport' an. Wir werden unsere Endpunktkonfiguration deshalb entsprechend Schritt-für-Schritt für den Sql-Server vorbereiten.
+Dies ist einer der komplexeren Schritte. Da wir in unserer vorhandenen Infrastruktur bereits auf den SQL-Server setzen, bietet sich als Transport der `SqlServerTransport` an. Wir werden unsere Endpunktkonfiguration deshalb entsprechend Schritt-für-Schritt für den Sql-Server vorbereiten.
 
 #### Eine Instanz des SQL-Servers zur Infrastruktur hinzufügen
 Wir ergänzen unsere Infrastruktur um einen Docker-Container, der eine Instanz des Sql-Servers für unsere Entwicklung bereitstellt.
 In einer späteren Produktionsumgebung sollte dieser durch eine entsprechende Hochverfügbarkeitslösung in der jeweiligen Infrastruktur bereitgestellt werden. Hierzu verwenden wir eine Verbindungszeichenfolge, die zur Laufzeit entsprechend konfiguriert werden kann.
 
-Um den Sql-Server zu unserer Docker-Infrastruktur hinzuzufügen fügen wir im Abschnitt 'services' folgenden Eintrag vor dem Eintrag 'nservicebusendpoint' in der docker-compose.yml' ein:
+Um den Sql-Server zu unserer Docker-Infrastruktur hinzuzufügen fügen wir im Abschnitt `services` folgenden Eintrag vor dem Eintrag `nservicebusendpoint` in der `docker-compose.yml` ein:
 ````yml
   sqldb:
     image: "mcr.microsoft.com/mssql/server"
@@ -190,7 +190,7 @@ Auch ergänzen wir den Eintrag 'nservicebusendpoint' um folgende Zeilen:
     depends_on:
       - sqldb
 ````
-Zudem ergänzen wir die 'docker-compose.override.yml' ebenfalls um den Eintrag für den Sql-Server:
+Zudem ergänzen wir die `docker-compose.override.yml` ebenfalls um den Eintrag für den Sql-Server:
 ````yml
   sqldb:
     ports:
@@ -200,7 +200,7 @@ Zudem ergänzen wir die 'docker-compose.override.yml' ebenfalls um den Eintrag f
       ACCEPT_EULA: "Y"
 ````
 
-Die komplette 'docker-compose.yml' sollte nun wie folgt aussehen:
+Die komplette `docker-compose.yml` sollte nun wie folgt aussehen:
 ````yml
 version: '3.4'
 
