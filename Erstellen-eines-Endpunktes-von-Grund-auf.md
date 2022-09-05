@@ -1615,6 +1615,155 @@ Die Verbindungszeichenfolge ist derzeit noch kodiert. Mit den folgen den Schritt
     return new SqlConnection(configuration.GetConnectionString(TransportConnectionStringName));
     ````   
 ### Auslagern der Endpunktkonfiguration
+
+Um die Endpunktkonfiguration auszulagern, erweitern wir unsere Buildig-Blocks. Dazu erstellen wir uns zunächst zwei neue Projekte vom Typ `Klassenbibliothek`.
+Hintergrund warum wir zwei Klassenbibliotheken erstellen ist, dass wir alle allgemeinen Konfigurationsschritte für den Endpunkt zusammenfassen, die Konfiguration des Transportes und der Persistenz jedoch in eine technisch spezifische Klassenbibliothek verpacken. In unserem Fall also in eine Bibliothek die die Konfiguration des Transportes und der Persiazenz für den Sql-Server beinhaltet.
+Somit erreichen wir eine bessere Wiederverwendbarkeit und Erweiterbarkeit der Bibliotheken und können in unseren Projekten nur auf die notwendigen Pakete verweisen. Würde man z.B. das Ganze um eine gemeinsame Konfiguration für Rabbit-MQ ergänzen wollen, würde eine Biblithek dazu führen, dass man die Pakete für den Sql-Server und für Rabbit-MQ einbinden müsste, obwohl effektiv nur die Pakete für einen Transport benötigt würden.
+
+Wir erstellen uns also im Order `BuildingBlocks` zwei neue Klassenbibliothen für `net60`:
+- `NServiceBus.Customization` für die allgemeinen Konfigurationsbelange
+- `NServiceBus.Customization.SqlServer` für die Sql-Server spezifische Konfiguration.
+
+Codedateien für die Bibliothek `NServiceBus.Customization`:
+- `EndpointConfigurationExtensions.cs`
+````csharp
+namespace NServiceBus;
+
+public static class EndpointConfigurationExtensions
+{
+    public static EndpointConfiguration WithDefaults(this EndpointConfiguration endpointConfiguration)
+    {
+        endpointConfiguration.UseSerialization<NewtonsoftSerializer>();
+
+        endpointConfiguration.EnableOutbox();
+
+        endpointConfiguration.EnableInstallers();
+
+        return endpointConfiguration;
+    }
+
+    public static EndpointConfiguration FailFastOnCriticalError(this EndpointConfiguration endpointConfiguration, Action<string, Exception> callback)
+    {
+        endpointConfiguration.DefineCriticalErrorAction(ctx => OnCriticalError(ctx, callback));
+
+        return endpointConfiguration;
+    }
+
+    private static async Task OnCriticalError(ICriticalErrorContext context, Action<string, Exception> callback)
+    {
+        try
+        {
+            await context.Stop();
+        }
+        finally
+        {
+            FailFast($"Critical error, shutting down: {context.Error}", context.Exception, callback);
+        }
+    }
+
+    private static void FailFast(string message, Exception exception, Action<string, Exception> callback)
+    {
+        try
+        {
+            callback?.Invoke(message, exception);
+        }
+        finally
+        {
+            Environment.FailFast(message, exception);
+        }
+    }
+}
+````
+- `EndpointConfigurationBuilder.cs`
+````csharp
+namespace NServiceBus;
+
+public class EndpointConfigurationBuilder
+{
+    public static EndpointConfiguration Configure(string endpointName)
+    {
+        var endpointConfiguration = new EndpointConfiguration(endpointName);
+
+        return endpointConfiguration;
+    }
+}
+````
+Zudem verweisen wir auf die Pakete:
+ - `Microsoft.Extensions.Logging.Abstractions` 
+ - `NServiceBus`
+ - `NServiceBus.Newtonsoft.Json`
+
+Die Klasse `EndpointConfigurationBuilder` stellt für uns den Einstieg in die Fluent-API bereit mit der wir unsere KOnfiguration des Endpunmktzes starten.
+Siehe `Program.cs` unten.
+
+Codedateien für die Bibliothek `NServiceBus.Customization.SqlServer`:
+- `GlobalUsings.cs`
+````csharp
+global using Microsoft.Data.SqlClient;
+````
+- `EndpointConfigurationExtensions`
+````csharp
+namespace NServiceBus;
+
+public static class EndpointConfigurationExtensions
+{
+    public static EndpointConfiguration UseSqlServer(this EndpointConfiguration endpointConfiguration,
+        string connectionString, string schemaName)
+    {
+        var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+        transport.ConnectionString(connectionString);
+        transport.DefaultSchema("dbo");
+        transport.UseSchemaForQueue("error", "dbo");
+        transport.UseSchemaForQueue("audit", "dbo");
+
+        var subscriptions = transport.SubscriptionSettings();
+        subscriptions.DisableSubscriptionCache();
+
+        subscriptions.SubscriptionTableName(
+            tableName: "Subscriptions",
+            schemaName: "dbo");
+
+        var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+        persistence.ConnectionBuilder(
+            connectionBuilder: () => new SqlConnection(connectionString));
+        var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+        dialect.Schema(schemaName);
+        persistence.TablePrefix("");
+
+        return endpointConfiguration;
+    }
+}
+````
+Zudem verweisen wir auf die Pakete:
+ - `Microsoft.Data-SqlClient`
+ - `NServiceBus`
+ - `NServiceBus.Persistence.Sql`
+ - `NServiceBus.Transport.SqlServer`
+
+Danach müssen wir noch die `Program.cs`entsprechend dahingehend anpassen, dass sie unsere Fluent-API nutzt um den Endpunkt zu konfigurieren.
+Dazu ändern für den Aufruf wie folgt ab:
+````csharp
+        .UseNServiceBus(ctx =>
+        {
+            var endpointConfiguration = EndpointConfigurationBuilder.Configure(EndpointName)
+                .WithDefaults()
+                .FailFastOnCriticalError((msg, ex) =>
+                {
+                    Log.Fatal(msg, ex);
+                    Log.CloseAndFlush();
+                })
+                .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+                    schemaName: ApplicationDbContext.DefaultSchema);
+
+            return endpointConfiguration;
+        })
+````
+
+Aus unserem Endpunkt-Projekt können wir folgende Verweise entfernen:
+- `NServiceBus.Newtonsoft.Json`
+- `NServiceBus.Persistence.Sql`
+- `NServiceBus.Transport.SqlServer`
+
 ### Auslagern der Logging-Konfiguration für NServiceBus
 
 ## Ergänzungen
