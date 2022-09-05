@@ -1764,7 +1764,7 @@ Aus unserem Endpunkt-Projekt können wir folgende Verweise entfernen:
 - `NServiceBus.Persistence.Sql`
 - `NServiceBus.Transport.SqlServer`
 
-### Auslagern der Logging-Konfiguration für NServiceBus
+Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint configuration into a shared project` erledigt.
 
 ## Ergänzungen
 
