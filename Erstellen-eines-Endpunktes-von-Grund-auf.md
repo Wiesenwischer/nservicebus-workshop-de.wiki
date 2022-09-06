@@ -1837,3 +1837,21 @@ routing.RouteToEndpoint(
 ````
 
 Dazu ergänzen wir unseren Building-Block erneut, um die Funktionalität über einen Callback zur Verfügung zu stellen.
+
+### Entity Framework Migrations
+
+Siehe: [Custom Migrations History Table](https://docs.microsoft.com/en-us/ef/core/managing-schemas/migrations/history-table)
+
+### Verschiedene Schemas je Service / Bounded Context
+
+### Verbesserte Fehlerausgabe
+
+### Circuit Breaker
+
+### Limit Message-Processing for Debugging
+
+### Pipeline-Behaviors
+
+#### Serialization
+#### Logging
+#### Validation
