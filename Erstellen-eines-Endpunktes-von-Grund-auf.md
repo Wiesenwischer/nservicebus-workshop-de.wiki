@@ -1837,6 +1837,49 @@ routing.RouteToEndpoint(
 ````
 
 Dazu ergänzen wir unseren Building-Block erneut, um die Funktionalität über einen Callback zur Verfügung zu stellen.
+Die Methode `UseSqlServer` sollte dazu wie folgt abgeändert werden:
+````csharp
+public static EndpointConfiguration UseSqlServer(this EndpointConfiguration endpointConfiguration,
+     string connectionString, string schemaName, Action<RoutingSettings<SqlServerTransport>> configureRouting)
+{
+    var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+    transport.ConnectionString(connectionString);
+    transport.DefaultSchema("dbo");
+    transport.UseSchemaForQueue("error", "dbo");
+    transport.UseSchemaForQueue("audit", "dbo");
+
+    var subscriptions = transport.SubscriptionSettings();
+    subscriptions.DisableSubscriptionCache();
+
+    subscriptions.SubscriptionTableName(
+        tableName: "Subscriptions",
+        schemaName: "dbo");
+
+    var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+    persistence.ConnectionBuilder(
+        connectionBuilder: () => new SqlConnection(connectionString));
+    var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+    dialect.Schema(schemaName);
+    persistence.TablePrefix("");
+
+    var routing = transport.Routing();
+    configureRouting?.Invoke(routing);
+
+    return endpointConfiguration;
+}
+````
+
+Zudem ändern wir noch die `Program.cs` um das Routing vorzubereiten:
+````csharp
+    .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+        schemaName: ApplicationDbContext.DefaultSchema,
+        routing =>
+        {
+            // Here we configure our message routing
+            // routing.RouteToEndpoint(typeof(MyMessage), "DestinationEndpointName");
+            // routing.RouteToEndpoint(typeof(MyMessage).Assembly, "DestinationEndpointName");
+        });
+````
 
 ### Entity Framework Migrations
 
