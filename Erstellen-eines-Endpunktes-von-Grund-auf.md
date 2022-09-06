@@ -1779,11 +1779,11 @@ Generell wird zwischen zwei Arten von Nachrichten unterschieden:
 Diese unterscheiden sich in der Verwendung für folgt:
 Command | Event
 -- | --
-Used to make a request to perform an action. | Used to communicate that an action has been performed.
-Has one logical owner. | Has one logical owner.
-Should be sent to the logical owner. | Should be published by the logical owner.
-Cannot be published. | Cannot be sent.
-Cannot be subscribed to or unsubscribed from. | Can be subscribed to and unsubscribed from.
+Verwendet um eine Anfrage für eine durchzuführende Aktion zu machen. | Verwendet um zu komunizieren das eine Aktion durchgeführt wurde.
+Hat einen logischen Besitzer. | Hat einen logischen Besitzer.
+Sollte an den logischen Besitzer gesendet werden. | Sollte von dem logischen Besitzer veröffentlicht (publish) werden.
+Kann nicht veröffentlicht werden (publish). | Kann nicht gesendet werden (send).
+Kann nicht abonniert werden (subscribe). | Kann abonniert werden (subscribe).
 
 NServiceBus will mit seiner Infrastruktur Best Practices für nachrichtenbasierte Systeme durchsetzen und prüft deshalb in den zugrundeliegenden Funtionen, ob diese eingehalten werden. So kann z.B. ein Event nur gepublished werden und nicht gesendet. Bei einem Command ist dies genau andersherum.
 Genauer Details zu den Vorausssetzugnen und prüfen sind [hier](https://docs.particular.net/nservicebus/messaging/messages-events-commands#validation) sind finden.
