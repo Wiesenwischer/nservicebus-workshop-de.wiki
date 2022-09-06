@@ -1771,3 +1771,5 @@ Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint
 ### Health-Checks
 
 ### Message-Conventions
+
+### Transport-Routings
