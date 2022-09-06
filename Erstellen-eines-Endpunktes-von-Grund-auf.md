@@ -1797,7 +1797,7 @@ Dazu legen wir fest, dass alle Commands in einem Namensraum liegen, der mit 'Com
 Für alle anderen Nachrichten (z.B. für Request/Response) wird festgelegt, dass deren Namensraum der auf 'Messages' endet.
 
 Dies erfolgt über folgenden Code-Ausschnitt:
-````charp
+````csharp
 var conventions = endpointConfiguration.Conventions();
 conventions.DefiningCommandsAs(t => t.Namespace != null && t.Namespace.EndsWith("Commands"));
 conventions.DefiningEventsAs(t => t.Namespace != null && t.Namespace.EndsWith("Events"));
