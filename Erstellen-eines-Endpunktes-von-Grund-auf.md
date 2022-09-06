@@ -2020,9 +2020,9 @@ Um bei Problemen einfacher debuggen zu können kann man die Konfiguration um fol
 ````csharp
 endpointConfiguration.LimitMessageProcessingConcurrencyTo(1);
 ````
-Dadurch werden die Nachrichten sequentiel nacheinander abgearbeitet statt parallel.
+Dadurch werden die Nachrichten sequentiell  nacheinander abgearbeitet statt parallel.
 
->WARNUNG: In der Produktivumgebung sollte diese Zeile nicht verwendet werden da dadruch der Nachrichtendurchsatz verschlechtert wird.
+>WARNUNG: In der Produktivumgebung sollte diese Zeile nicht verwendet werden da dadurch der Nachrichtendurchsatz verschlechtert wird.
 
 ### Pipeline-Behaviors
 
