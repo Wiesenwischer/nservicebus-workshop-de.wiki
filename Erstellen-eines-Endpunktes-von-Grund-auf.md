@@ -1885,7 +1885,84 @@ Zudem ändern wir noch die `Program.cs` um das Routing vorzubereiten:
 
 Siehe: [Custom Migrations History Table](https://docs.microsoft.com/en-us/ef/core/managing-schemas/migrations/history-table)
 
-### Verschiedene Schemas je Service / Bounded Context
+### Verschiedene Schemas je Servicegrenze
+
+Derzeit haben wir nur die Persistenz von NServiceBus dahingehend konfiguriert, dass diese den übergebenen Schema-Namen verwendet.
+Unser Transport und somit alle Transport-Tabellen verwenden noch das Schema `dbo`.
+In diesem Schritt treffen wie die notwendigen Vorbereitungen, um innerhalb einer logischen Servicegrenze ein eigenes Schema zu verwenden.
+
+Dazu konfigurieren wir als erstes einfach den Transport dahingehend um, dass auch dieser das angegebene Schema verwendet.
+Die Änderung ist mit der folgenden Anpassung in der Methode `UseSqlServer` in Projekt `NServiceBus.Customization.SqlServer` erledigt:
+````csharp
+transport.DefaultSchema(schemaName);
+````
+Wenn wir allerdings jetzt Nachrichten an andere Endpunkte senden, weiß NServiceBus nichts von den verwendeten Schemas der anderen Endpunkte und kann somit die Nachrichtentabellen nicht richtig addressieren.
+Damit dies funktioniert, müssen wir für diese Endpunkte jeweils das entsprechende Schema bekanntgeben.
+Hierfür gibt es die Methode `UseSchemaForEndpoint` am Transport. Der Methode wird der Name des Endpunktes sowie der dazugehörige Schema-Name übergeben.
+
+Um das Ganze ebenfalls über unserer Erweiterungsmethode dem Bootrapping verfügbar zu machen, entscheiden wir uns der Methode einen weiteren optionalen Parameter hinzuzufügen, der es erlaubt ein Dictionary zu übergeben, welches jeweils ein Key-Value-Pair für die Angabe des Endpunkt- und Schema-Namens enthält. Für jeden Eintrag im Dictionary rufen wir dann entsprechend die Methode `UseSchemaForEndpoint` auf.
+Zusammenfasssend die überarbeite Klasse `EndpointConfigurationExtensions` mit Überladung für die optionale Angabe der Mappings.
+````csharp
+   public static EndpointConfiguration UseSqlServer(this EndpointConfiguration endpointConfiguration,
+        string connectionString, string schemaName, Action<RoutingSettings<SqlServerTransport>> configureRouting, Dictionary<string, string> endpointToSchemaMappings)
+    {
+        var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+        transport.ConnectionString(connectionString);
+        transport.DefaultSchema(schemaName);
+        transport.UseSchemaForQueue("error", "dbo");
+        transport.UseSchemaForQueue("audit", "dbo");
+
+        var subscriptions = transport.SubscriptionSettings();
+        subscriptions.DisableSubscriptionCache();
+
+        subscriptions.SubscriptionTableName(
+            tableName: "Subscriptions",
+            schemaName: "dbo");
+
+        var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+        persistence.ConnectionBuilder(
+            connectionBuilder: () => new SqlConnection(connectionString));
+        var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+        dialect.Schema(schemaName);
+        persistence.TablePrefix("");
+
+        var routing = transport.Routing();
+        configureRouting?.Invoke(routing);
+
+        foreach ((string endpointName, string endpointSchema) in endpointToSchemaMappings)
+        {
+            transport.UseSchemaForEndpoint(endpointName, endpointSchema);
+        }
+
+        return endpointConfiguration;
+    }
+
+    public static EndpointConfiguration UseSqlServer(this EndpointConfiguration endpointConfiguration,
+        string connectionString, string schemaName, Action<RoutingSettings<SqlServerTransport>> configureRouting)
+    {
+        return endpointConfiguration.UseSqlServer(connectionString, schemaName, configureRouting,
+            new Dictionary<string, string>());
+    }
+````
+
+Wir passen zudem auch noch die `Program.cs`an, um den Bootstrapping-Code entsprechend für die Schema-Angaben vorzubereiten:
+````csharp
+    .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+        schemaName: ApplicationDbContext.DefaultSchema,
+        routing =>
+        {
+            // Here we configure our message routing
+            // routing.RouteToEndpoint(typeof(MyMessage), "DestinationEndpointName");
+            // routing.RouteToEndpoint(typeof(MyMessage).Assembly, "DestinationEndpointName");
+        },
+        endpointToSchemaMappings: new Dictionary<string, string>()
+        {
+            // Here we configure our endpoint schema mappings
+            // { "MyEndpoint1", "Schema1" },
+            // { "MyEndpoint2", "Schema2 "}
+        });
+````
+> Anmerkung: Unsere API für die Konfiguration, insbesondere der Aufruf der Methode `UseSqlServer`, wird gerade immer komplexer. Und es macht durchaus Sinn, hier über eine Verbesserung nachzudenken. Möglich ist z.B. die Aufteilung in weitere Methodenaufrufe, auf Konventionen zurückzugreifen oder Angaben aus der Konfiguration (IConfiguration) auszulesen. Dies würde aber den Rahmen des Workshops sprengen.
 
 ### Verbesserte Fehlerausgabe
 
