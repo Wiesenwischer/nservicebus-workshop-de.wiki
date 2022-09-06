@@ -1968,7 +1968,27 @@ Wir passen zudem auch noch die `Program.cs`an, um den Bootstrapping-Code entspre
 
 ### Circuit Breaker
 
+Nun passen wir die `EndpointConfigurationExtensions.cs` im Project `NServiceBus.Customization` an, um festzulegen nach welcher Zeit der Circuit Breaker auslösen soll. Der Circuit Breaker ist eine Art Sicherung die ausgelöst wird wenn NServiceBus längere Zeit keine Nachrichten verarbeiten kann.
+
+Weitere Infos erhält man zum Beispiel hier:
+[Circuit breaker Pattern](https://docs.microsoft.com/de-de/azure/architecture/patterns/circuit-breaker)
+````csharp
+    public static EndpointConfiguration ConfigureCircuitBreaker(this EndpointConfiguration endpointConfiguration, int timeOutInMinutes)
+    {
+        endpointConfiguration.TimeToWaitBeforeTriggeringCriticalErrorOnTimeoutOutages(TimeSpan.FromMinutes(timeOutInMinutes));
+
+        return endpointConfiguration;
+    }
+````
 ### Limit Message-Processing for Debugging
+
+Um bei Problemen einfacher debuggen zu können kann man die Konfiguration um folgende Zeile ergänzen:
+````csharp
+endpointConfiguration.LimitMessageProcessingConcurrencyTo(1);
+````
+Dadurch werden die Nachrichten sequentiel nacheinander abgearbeitet statt parallel.
+
+>Warnung: In der Produktivumgebung sollte diese Zeile nicht verwendet werden da dadruch der Nachrichtendurchsatz verschlechtert wird.
 
 ### Pipeline-Behaviors
 
