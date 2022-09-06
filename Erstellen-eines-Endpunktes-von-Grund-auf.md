@@ -1772,7 +1772,7 @@ Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint
 
 ### Message-Conventions
 
-Generell wird zwischen zwei Arten von Nachrichten unterschieden: 
+Generell gibt es zwei spezielle Arten von Nachrichten,, die wir gesondert betrachten:
 - `Commands`
 - `Events`
 
@@ -1785,10 +1785,12 @@ Sollte an den logischen Besitzer gesendet werden. | Sollte von dem logischen Bes
 Kann nicht veröffentlicht werden (publish). | Kann nicht gesendet werden (send).
 Kann nicht abonniert werden (subscribe). | Kann abonniert werden (subscribe).
 
+> Hinweis: In einem Request/Response Szenario sind diese als normale Nachrichten zu definieren. Also stellen weder ein Command noch Event dar.
+
 NServiceBus will mit seiner Infrastruktur Best Practices für nachrichtenbasierte Systeme durchsetzen und prüft deshalb in den zugrundeliegenden Funtionen, ob diese eingehalten werden. So kann z.B. ein Event nur gepublished werden und nicht gesendet. Bei einem Command ist dies genau andersherum.
 Genauer Details zu den Vorausssetzugnen und prüfen sind [hier](https://docs.particular.net/nservicebus/messaging/messages-events-commands#validation) sind finden.
-Damit dies funktioniert müssen die NAchrichten entsprechend identifiziert werden können.
-Dies ist einmal durch die Verwendundung so genannter Marker Interfaces möglich (ICommand, IEvent), und einmal über festgelegte Konventionen.
+Damit dies funktioniert müssen die Nachrichten entsprechend identifiziert werden können.
+Dies ist einmal durch die Verwendundung so genannter Marker Interfaces möglich (ICommand, IEvent, IMessage), und einmal über festgelegte Konventionen.
 Letzteres ermöglicht uns, unsere Nachrichten in Assemblies zu definieren ohne auf NServiceBus zu verweisen (was insbesonderde beim Domain Driven Design unsere Domäne frei von Infrastrukturbelangen hält).
 
 > Anmerkung: Man kann das Erzwingen der Best Practices auch ganz deaktivieren. Wir wollen uns aber an diese Vorgaben halten.
