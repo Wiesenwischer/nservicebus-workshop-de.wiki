@@ -1770,7 +1770,9 @@ Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint
 
 ### Health-Checks
 
-### Message-Conventions
+### Nachrichtenkonfiguration
+
+#### Message-Conventions
 
 Generell gibt es zwei spezielle Arten von Nachrichten,, die wir gesondert betrachten:
 - `Commands`
@@ -1808,4 +1810,30 @@ conventions.DefiningMessagesAs(t => t.Namespace != null && t.Namespace.EndsWith(
 
 Dazu erweitern wir unsere gemeinsam genutzte Bibliothek `NServioceBus.Customization 'und ergänzen die Methode `WithDefaults` entsprechend.
 
-### Transport-Routings
+#### Transport-Routings
+
+Wie oben erwähnt, werden Kommandos (Commands) an einen logischen Endpunkt gesendet.
+Dazu kann man an der `Send`-Methode den Namen des logischen Endpunktes angeben.
+Eine bessere Möglichkeit stellt aber das Command routing auf der Transportebene dar.
+Hier können Routen auf Ebene der Assembly, des Namensraum oder auch für einen bestimmten Klassentyp definiert werden.
+
+Beispiele:
+````csharp
+var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+
+var routing = transport.Routing();
+routing.RouteToEndpoint(
+    assembly: typeof(AcceptOrder).Assembly,
+    destination: "Sales");
+
+routing.RouteToEndpoint(
+    assembly: typeof(AcceptOrder).Assembly,
+    @namespace: "Sales.Messages.Commands",
+    destination: "Preferred");
+
+routing.RouteToEndpoint(
+    messageType: typeof(SendOrder),
+    destination: "Sales");
+````
+
+Dazu ergänzen wir unseren Building-Block erneut, um die Funktionalität über einen Callback zur Verfügung zu stellen.
