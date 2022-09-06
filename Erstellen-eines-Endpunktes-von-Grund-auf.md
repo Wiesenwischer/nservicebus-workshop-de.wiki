@@ -1772,4 +1772,38 @@ Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint
 
 ### Message-Conventions
 
+Generell wird zwischen zwei Arten von Nachrichten unterschieden: 
+- `Commands`
+- `Events`
+
+Diese unterscheiden sich in der Verwendung für folgt:
+Command | Event
+-- | --
+Used to make a request to perform an action. | Used to communicate that an action has been performed.
+Has one logical owner. | Has one logical owner.
+Should be sent to the logical owner. | Should be published by the logical owner.
+Cannot be published. | Cannot be sent.
+Cannot be subscribed to or unsubscribed from. | Can be subscribed to and unsubscribed from.
+
+NServiceBus will mit seiner Infrastruktur Best Practices für nachrichtenbasierte Systeme durchsetzen und prüft deshalb in den zugrundeliegenden Funtionen, ob diese eingehalten werden. So kann z.B. ein Event nur gepublished werden und nicht gesendet. Bei einem Command ist dies genau andersherum.
+Genauer Details zu den Vorausssetzugnen und prüfen sind [hier](https://docs.particular.net/nservicebus/messaging/messages-events-commands#validation) sind finden.
+Damit dies funktioniert müssen die NAchrichten entsprechend identifiziert werden können.
+Dies ist einmal durch die Verwendundung so genannter Marker Interfaces möglich (ICommand, IEvent), und einmal über festgelegte Konventionen.
+Letzteres ermöglicht uns, unsere Nachrichten in Assemblies zu definieren ohne auf NServiceBus zu verweisen (was insbesonderde beim Domain Driven Design unsere Domäne frei von Infrastrukturbelangen hält).
+
+> Anmerkung: Man kann das Erzwingen der Best Practices auch ganz deaktivieren. Wir wollen uns aber an diese Vorgaben halten.
+
+Dazu legen wir fest, dass alle Commands in einem Namensraum liegen, der mit 'Commands' endet und alle Events mit 'Events'.
+Für alle anderen Nachrichten (z.B. für Request/Response) wird festgelegt, dass deren Namensraum der auf 'Messages' endet.
+
+Dies erfolgt über folgenden Code-Ausschnitt:
+````charp
+var conventions = endpointConfiguration.Conventions();
+conventions.DefiningCommandsAs(t => t.Namespace != null && t.Namespace.EndsWith("Commands"));
+conventions.DefiningEventsAs(t => t.Namespace != null && t.Namespace.EndsWith("Events"));
+conventions.DefiningMessagesAs(t => t.Namespace != null && t.Namespace.EndsWith("Messages"));
+````
+
+Dazu erweitern wir unsere gemeinsam genutzte Bibliothek `NServioceBus.Customization 'und ergänzen die Methode `WithDefaults` entsprechend.
+
 ### Transport-Routings
