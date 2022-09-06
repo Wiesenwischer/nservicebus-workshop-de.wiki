@@ -1,7 +1,7 @@
 # Vorbereitung
 
 Wir beginnen damit eine leere Projektmappe in Visual Studio zu erstellen.
-Anschließend erstellen wir einen neuen Endpunkt mithilfe einer von Particluar bereitgestellten Vorlage, welchen wir dann entsprechend unseren Anforderungen an einen produktionreifen Endpunkt anpassen und erweitern.
+Anschließend erstellen wir einen neuen Endpunkt mithilfe einer von Particluar bereitgestellten Vorlage, welchen wir dann entsprechend unseren Anforderungen an ein produktionsreifen Endpunkt anpassen und erweitern.
 
 Die Installation des Templates erfolgt über das folgende Kommando:
 ````
@@ -489,7 +489,7 @@ namespace NServiceBusEndpoint.Infrastructure
 ````
 add-migration 'Initial' -startupproject NServiceBusEndpoint
 ````
-Danach verschieben wir den neu durch die Generierung neu erstellen Order 'Migration' unter 'Infrastructure' damit der Code entsprechend strukturiert wird.
+Danach verschieben wir den durch die Generierung neu erstellten Order 'Migration' unter 'Infrastructure' damit der Code entsprechend strukturiert wird.
 
 - Schema-Erstellung hinzufügen
 
@@ -502,7 +502,7 @@ migrationBuilder.EnsureSchema(name: ApplicationDbContext.DefaultSchema);
 
 Damit die Migration beim Start der Anwendung einfach eingebunden werden kann schreiben wir uns eine Extension-Methode.
 Für die Implementierung der Methode verwenden wir Polly, um die Anwendung robust gegen transiente Fehler bei der Migration zu machen.
-Neben Polll benötigen wir dazu noch eine Referenz auf das Paket 'Microsoft.Data.SqlClient'.
+Neben Polly benötigen wir dazu noch eine Referenz auf das Paket 'Microsoft.Data.SqlClient'.
 Deswegen binden wir zunächst diese Pakete ein.
 Über die Package-Manager-Konsole:
 ````
@@ -727,7 +727,7 @@ namespace NServiceBusEndpoint
 ````
 
 ### 7. TODO: remove this condition after choosing a transport, persistence and deployment method suitable for production
-Da wir in den Schritten zuvor einen produktionsreifen Transport, sowie eine Persistenzschicht und Bereitstellung gewähglt und konfiguriert haben, können wir jetzt die Condition und das entsprechende TODO entfernen. 'System.Diagnostics' kann jetzt auch aus den using-Answeisungen herausgenommen werden.
+Da wir in den Schritten zuvor einen produktionsreifen Transport, sowie eine Persistenzschicht und Bereitstellung gewählt und konfiguriert haben, können wir jetzt die Condition und das entsprechende TODO entfernen. 'System.Diagnostics' kann jetzt auch aus den using-Answeisungen herausgenommen werden.
 
 Folgender Code-Abschnitt zeigt die 'Program.cs' nach dem Entfernen der Condition:
 ````csharp
@@ -1516,7 +1516,7 @@ public class ApplicationDbContextDesignFactory : IDesignTimeDbContextFactory<App
 
 ### Auslagern der HostExtensions als eigenständigen Building-Block
 
-Dir Erweiterungsmethode für das Ausführen der Migration beim Anwendungsstart `MigrateDbContext` ist bereist so geschrieben, dass diese Wiederverwendbar auch in anderen Endpunkten und Projekten ist. Wie lagern diese, um Code-Duplikation in Zukunft zu vermeiden, deshalb in ein extra Projekt aus.
+Dir Erweiterungsmethode für das Ausführen der Migration beim Anwendungsstart `MigrateDbContext` ist bereits so geschrieben, dass diese Wiederverwendbar auch in anderen Endpunkten und Projekten ist. Wie lagern diese, um Code-Duplikation in Zukunft zu vermeiden, deshalb in ein extra Projekt aus.
 Hierauf können dann andere Endpunkte und Projekte innerhalb unserer Servicegrenze verweisen.
 
 > Hinweis: Da jeder Microservice in sich autonom sein soll, ist es keine gute Idee, den Code über Servicegrenzen hinweg zu teilen. 
@@ -1616,8 +1616,8 @@ Die Verbindungszeichenfolge ist derzeit noch kodiert. Mit den folgen den Schritt
     ````   
 ### Auslagern der Endpunktkonfiguration
 
-Um die Endpunktkonfiguration auszulagern, erweitern wir unsere Buildig-Blocks. Dazu erstellen wir uns zunächst zwei neue Projekte vom Typ `Klassenbibliothek`.
-Hintergrund warum wir zwei Klassenbibliotheken erstellen ist, dass wir alle allgemeinen Konfigurationsschritte für den Endpunkt zusammenfassen, die Konfiguration des Transportes und der Persistenz jedoch in eine technisch spezifische Klassenbibliothek verpacken. In unserem Fall also in eine Bibliothek die die Konfiguration des Transportes und der Persiazenz für den Sql-Server beinhaltet.
+Um die Endpunktkonfiguration auszulagern, erweitern wir unsere Building-Blocks. Dazu erstellen wir uns zunächst zwei neue Projekte vom Typ `Klassenbibliothek`.
+Hintergrund warum wir zwei Klassenbibliotheken erstellen ist, dass wir alle allgemeinen Konfigurationsschritte für den Endpunkt zusammenfassen, die Konfiguration des Transportes und der Persistenz jedoch in eine technisch spezifische Klassenbibliothek verpacken. In unserem Fall also in eine Bibliothek die die Konfiguration des Transportes und der Persistenz für den Sql-Server beinhaltet.
 Somit erreichen wir eine bessere Wiederverwendbarkeit und Erweiterbarkeit der Bibliotheken und können in unseren Projekten nur auf die notwendigen Pakete verweisen. Würde man z.B. das Ganze um eine gemeinsame Konfiguration für Rabbit-MQ ergänzen wollen, würde eine Biblithek dazu führen, dass man die Pakete für den Sql-Server und für Rabbit-MQ einbinden müsste, obwohl effektiv nur die Pakete für einen Transport benötigt würden.
 
 Wir erstellen uns also im Order `BuildingBlocks` zwei neue Klassenbibliothen für `net60`:
@@ -1693,7 +1693,7 @@ Zudem verweisen wir auf die Pakete:
  - `NServiceBus`
  - `NServiceBus.Newtonsoft.Json`
 
-Die Klasse `EndpointConfigurationBuilder` stellt für uns den Einstieg in die Fluent-API bereit mit der wir unsere KOnfiguration des Endpunmktzes starten.
+Die Klasse `EndpointConfigurationBuilder` stellt für uns den Einstieg in die Fluent-API bereit mit der wir unsere Konfiguration des Endpunktes starten.
 Siehe `Program.cs` unten.
 
 Codedateien für die Bibliothek `NServiceBus.Customization.SqlServer`:
@@ -1774,18 +1774,19 @@ Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint
 
 #### Message-Conventions
 
-Generell gibt es zwei spezielle Arten von Nachrichten,, die wir gesondert betrachten:
+Generell gibt es zwei spezielle Arten von Nachrichten, die wir gesondert betrachten:
 - `Commands`
 - `Events`
 
 Diese unterscheiden sich in der Verwendung für folgt:
 Command | Event
 -- | --
-Verwendet um eine Anfrage für eine durchzuführende Aktion zu machen. | Verwendet um zu komunizieren das eine Aktion durchgeführt wurde.
+Verwendet um eine Anfrage für eine durchzuführende Aktion zu machen. | Verwendet um zu kommunizieren das eine Aktion durchgeführt wurde.
 Hat einen logischen Besitzer. | Hat einen logischen Besitzer.
 Sollte an den logischen Besitzer gesendet werden. | Sollte von dem logischen Besitzer veröffentlicht (publish) werden.
 Kann nicht veröffentlicht werden (publish). | Kann nicht gesendet werden (send).
 Kann nicht abonniert werden (subscribe). | Kann abonniert werden (subscribe).
+Ein logischer Empfänger | Ein oder auch mehrere logische Empänger
 
 > Hinweis: In einem Request/Response Szenario sind diese als normale Nachrichten zu definieren. Also stellen weder ein Command noch Event dar.
 
@@ -1900,7 +1901,7 @@ Wenn wir allerdings jetzt Nachrichten an andere Endpunkte senden, weiß NService
 Damit dies funktioniert, müssen wir für diese Endpunkte jeweils das entsprechende Schema bekanntgeben.
 Hierfür gibt es die Methode `UseSchemaForEndpoint` am Transport. Der Methode wird der Name des Endpunktes sowie der dazugehörige Schema-Name übergeben.
 
-Um das Ganze ebenfalls über unserer Erweiterungsmethode dem Bootrapping verfügbar zu machen, entscheiden wir uns der Methode einen weiteren optionalen Parameter hinzuzufügen, der es erlaubt ein Dictionary zu übergeben, welches jeweils ein Key-Value-Pair für die Angabe des Endpunkt- und Schema-Namens enthält. Für jeden Eintrag im Dictionary rufen wir dann entsprechend die Methode `UseSchemaForEndpoint` auf.
+Um das Ganze ebenfalls über unserer Erweiterungsmethode dem Bootstrapping verfügbar zu machen, entscheiden wir uns der Methode einen weiteren optionalen Parameter hinzuzufügen, der es erlaubt ein Dictionary zu übergeben, welches jeweils ein Key-Value-Pair für die Angabe des Endpunkt- und Schema-Namens enthält. Für jeden Eintrag im Dictionary rufen wir dann entsprechend die Methode `UseSchemaForEndpoint` auf.
 Zusammenfasssend die überarbeite Klasse `EndpointConfigurationExtensions` mit Überladung für die optionale Angabe der Mappings.
 ````csharp
    public static EndpointConfiguration UseSqlServer(this EndpointConfiguration endpointConfiguration,
@@ -1971,7 +1972,7 @@ Für eine verbesserte Fehlerausgabe fügen wir das Package `Serilog.Exceptions` 
 
 Das erste Paket ergänzt die Fehlerausgabe allgemeiner Fehler und macht sie leserlicher, während das zweite Paket verhindert dass die Sql Ausnahmen per Reflektion verabreitet werden.
 
-Wir installieren die Pakete über den Befehl:
+Wir installieren die Pakete über die Package-Manager Konsole:
 
 ````
 install-package Serilog.Exceptions
@@ -2000,10 +2001,11 @@ und ergänzen die Methode `CreateSerilogLogger` in der `Program.cs`
 
 ### Circuit Breaker
 
-Nun passen wir die `EndpointConfigurationExtensions.cs` im Project `NServiceBus.Customization` an, um festzulegen nach welcher Zeit der Circuit Breaker auslösen soll. Der Circuit Breaker ist eine Art Sicherung die ausgelöst wird wenn NServiceBus längere Zeit keine Nachrichten verarbeiten kann.
+Nun passen wir die `EndpointConfigurationExtensions.cs` im Project `NServiceBus.Customization` an, um festzulegen nach welcher Zeit der Circuit Breaker auslösen soll. Der Circuit Breaker ist eine Art Sicherung die ausgelöst wird wenn NServiceBus längere Zeit keine Nachrichten verarbeiten kann. (In unserem Fall also z.B. wenn die Datenbank nicht verfügbar ist)
 
 Weitere Infos erhält man zum Beispiel hier:
 [Circuit breaker Pattern](https://docs.microsoft.com/de-de/azure/architecture/patterns/circuit-breaker)
+
 ````csharp
     public static EndpointConfiguration ConfigureCircuitBreaker(this EndpointConfiguration endpointConfiguration, int timeOutInMinutes)
     {
@@ -2020,7 +2022,7 @@ endpointConfiguration.LimitMessageProcessingConcurrencyTo(1);
 ````
 Dadurch werden die Nachrichten sequentiel nacheinander abgearbeitet statt parallel.
 
->Warnung: In der Produktivumgebung sollte diese Zeile nicht verwendet werden da dadruch der Nachrichtendurchsatz verschlechtert wird.
+>WARNUNG: In der Produktivumgebung sollte diese Zeile nicht verwendet werden da dadruch der Nachrichtendurchsatz verschlechtert wird.
 
 ### Pipeline-Behaviors
 
