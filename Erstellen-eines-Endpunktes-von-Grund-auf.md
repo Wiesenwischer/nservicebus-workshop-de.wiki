@@ -1966,6 +1966,38 @@ Wir passen zudem auch noch die `Program.cs`an, um den Bootstrapping-Code entspre
 
 ### Verbesserte Fehlerausgabe
 
+Für eine verbesserte Fehlerausgabe fügen wir das Package `Serilog.Exceptions` und `Serilog.Exceptions.MsSqlServer` dem Project `NServiceBusEndpoint` hinzu.
+[Serilog.Exceptions Seite](https://github.com/RehanSaeed/Serilog.Exceptions)
+
+Das erste Paket ergänzt die Fehlerausgabe allgemeiner Fehler und macht sie leserlicher, während das zweite Paket verhindert dass die Sql Ausnahmen per Reflektion verabreitet werden.
+
+Wir installieren die Pakete über den Befehl:
+
+````
+install-package Serilog.Exceptions
+install-package Serilog.Exceptions.MsSqlServer
+````
+
+oder alternativ tragen wir direkt in die Projektdatei ein:
+
+```
+<PackageReference Include="Serilog.Exceptions" Version="8.4.0" />
+<PackageReference Include="Serilog.Exceptions.MsSqlServer" Version="8.4.0" />
+````
+
+In die `GlobalUsings.cs` tragen wir ein:
+````csharp
+global using Serilog.Exceptions;
+global using Serilog.Exceptions.Core;
+global using Serilog.Exceptions.MsSqlServer.Destructurers;
+````
+und ergänzen die Methode `CreateSerilogLogger` in der `Program.cs`
+````csharp    
+.Enrich.WithExceptionDetails(new DestructuringOptionsBuilder()
+    .WithDefaultDestructurers()
+    .WithDestructurers(new[] { new SqlExceptionDestructurer() }))
+````
+
 ### Circuit Breaker
 
 Nun passen wir die `EndpointConfigurationExtensions.cs` im Project `NServiceBus.Customization` an, um festzulegen nach welcher Zeit der Circuit Breaker auslösen soll. Der Circuit Breaker ist eine Art Sicherung die ausgelöst wird wenn NServiceBus längere Zeit keine Nachrichten verarbeiten kann.
