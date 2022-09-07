@@ -38,11 +38,12 @@ Um unseren Webshop (und somit unsere Client UI) zu erstellen sind zunächst folg
 - Hinzufügen der SignalR-Bibliothek
 - Hinzufügen des SignalR-Hubs
 - Hinzufügen des Endpunktes für den SignalR-Hub
-- Hinzufügen einer Razor-Kompoente für das Erstellen eines Auftrages
+- Hinzufügen einer Razor-Komponente für das Erstellen eines Auftrages
 
 Damit wir Nachrichten versenden uns empfangen können sind zudem folgende Schritte notwendig:
 - Hinzufügen unserer Customization-Bibliotheken aus den Building Blocks
 - Hinzufügen und konfigurieren des NServiceeBus-Endpunkts
+- Hinzufügen der Docker-Unterstützung
 
 #### Senden eines Kommandos
 
