@@ -21,7 +21,7 @@ ist der eigentliche Webshop und stellt somit den Einstieg und die UI als Webanwe
 ist ein Backend-Dienst, der die eigentliche Auftragsbearbeitung verantwortet.
 
 ### Stock
-    Stock beinhaltet nur einen Endpunkt, der für die Reservierung der Produkte verantwortlich ist.
+    Stock beinhaltet nur einen Endpunkt `Stock.Inventory`, der für die Reservierung der Produkte verantwortlich ist.
 
 ## Erste Schritte
 
@@ -252,6 +252,85 @@ public Task Handle(PlaceOrder message, IMessageHandlerContext context)
     return context.Publish(orderPlaced);
 }
 ````
+
+## Abonieren von Ereignissen
+
+### Erstellen eines weiteren Endpunktes
+
+Wir wollen das Ereignis `OrderPlaced` im Endpunkt `Stock.Inventory` abonieren, um zu prüfen, ob das georderte Produkt überhaupt verfügbar ist.
+Dazu erstellen wir uns wieder über die Vorlage zunächst einen neuen Endpunkt.
+
+1. Das Unterverzeichnis für Stock erzeugen
+1. In der Konsole in das Verzeichnis 'src/ShowCase/Stock' wechseln.
+1. Erzeugen eines neuen Endpunkt-Projektes mit dem Namen 'Stock.Inventory'.
+````
+dotnet new nsbendpoint-docker -p Stock.Inventory
+````
+1. Hinzufügen des Projektes zur Projektmappe in den Order `Stock`
+1. Hinzufügen einer Referenz auf `Sales.Messages`, um Zugriff auf unsere Nachricht `OrderPlaced` zu bekommen.
+1. Anpassen des Schemas auf 'Stock'
+1. Anpassen des Endpunktnamens auf 'Inventory'
+1. Hinzufügen zur Container-Orchestriering (docker-compose)
+
+### Erstellen eines Subscribers (Abonnenten)
+
+1. Erstellen eines Orders `Application`
+1. Erstellen eines Unterordners `Handlers`
+1. Erstellen einer neuen Klasse mit dem Namen `OrderPlacedHandler`
+1. Definieren der Klasse als `public` und implementieren der Schnittstelle `IHandleMessages<OrderPlaced>`
+1. Hinzufügen einer Logger-Instanz.
+1. Innerhalb der `Handle`-Methode die Logger-Instanz nutzen, um den Empfang der Nachricht entsprechend zu protokollieren.
+
+````csharp
+public class OrderPlacedHandler
+    : IHandleMessages<OrderPlaced>
+{
+    private readonly ILogger _logger;
+
+    public OrderPlacedHandler(ILogger<OrderPlacedHandler> logger)
+    {
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
+    public Task Handle(OrderPlaced message, IMessageHandlerContext context)
+    {
+        _logger.LogInformation("Received OrderPlaced: {@Message}", message);
+        return Task.CompletedTask;
+    }
+}
+````
+
+### Prüfen des Auftrages
+
+Als nächstes Erweitern wir den Handler dahingehend, dass dieser überprüft, ob die empfangene ProductId gültig ist.
+Wenn dies der Fall ist, publizieren wir das Ereignis `OrderStockConfirmed`, ansonsten `OrderStockRejected`.
+
+1. Erstellen einer Nachrichten-Assembly für Stock
+1. Hinzufügen des Events `OrderStockConfirmed`
+````csharp
+namespace Stock.Messages.Events
+{
+    public class OrderStockConfirmed
+    {
+        public string? OrderId { get; set; }
+    }
+}
+````
+1. Hinzufügen des Events `OrderStockRejected`
+````csharp
+namespace Stock.Messages.Events
+{
+    public class OrderStockRejected
+    {
+        public string? OrderId { get; set; }
+    }
+}
+````
+1. Prüfung auf gültige ProductId und Veröffentlichen des entsprechenden Events
+````csharp
+
+````
+
 ## Einführung in Sagas
 
 ### Timeouts
