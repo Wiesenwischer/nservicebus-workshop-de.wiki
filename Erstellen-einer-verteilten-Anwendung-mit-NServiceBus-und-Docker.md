@@ -73,12 +73,96 @@ Eine Bibliothek für Nachrichten sollte eigenständig sein, sie sollte also nur 
 Wir verzichten deshalb auch auf die Verwendung von Marker-Interfaces - wie im ersten Teil kurz erklärt - und verwenden für die Konfiguration der Nachrichtenarten das Feature diese mittels Konventionen definieren zu können. 
 
 ### Erzeugen der Nachrichten-Assembly
+
 Wie erzeugen zunächst eine Nachrichten-Assembly die die Nachrichten für `Sales`enthält.
 
 1. Erzeugen der Projektmappe (Solution) unter `Sales` ein neues Projekt erzeugen undKlassenbibliothek (Class Library project) wählen.
 1. Als Namen `Sales.Messages' vergeben.
 1. Die automatisch erstellte Datei `Class1.cs` aus dem Projekt entfernen.
 1. Im Projekt `Sales.ECommerce` eine Referenz auf `Sales.Messages` hinzufügen.
+
+### Erstellen einer Nachricht
+
+Wir erstellen unser erstes Kommando im Order `Commands`.
+````csharp
+namespace Sales.Messages.Commands
+{
+    public class PlaceOrder
+    {
+        public string ClientId { get; set; }
+        public string ProductId { get; set; }
+    }
+}
+````
+
+### Senden der Nachricht
+
+Im Projekt `Sales.ECommerce` wird bereits ein NServiceBUs-Endpunkt entprechend konfiguriert. Der Aufruf der Methode `UseNServiceBus` führt dazu, das neben dem Hochfahren des Endpunktes die Instanz auch im Container als Typ `IMessageSession` registriert wird.
+Über dieser Interface können wir u.a. Nachrichten versenden.
+Dazu definieren wir einfach eine Abhängigkeit in `ProductsHub` indem wir hier entsprechend den Konstruktor definieren:
+````csharp
+public ProductsHub(IMessageSession messageSession, ILogger<ProductsHub> logger)
+{
+    _messageSession = messageSession ?? throw new ArgumentNullException(nameof(messageSession));
+    _logger = logger;
+}
+````
+> Anmerkung: Um Log-Einträge im Hub einzubauen  erwarten wir auch eine entsprechende Logger-Instanz.
+
+Über die in der Klasse zwischengespeicherte Instanz können wir jetzt unser Kommando versenden. Wir implementieren dazu die Methode `PlaceOrder' wie folgt:
+````csharp
+public async Task PlaceOrder(Product product)
+{
+    var placeOrder = new PlaceOrder
+    {
+        ClientId = this.Context.ConnectionId,
+        ProductId = product.Identifier
+    };
+
+    try
+    {
+        await _messageSession.Send(placeOrder);
+    }
+    catch (Exception e)
+    {
+        _logger.LogError(e, "Error sending command '{CommandName}'", nameof(PlaceOrder));
+        throw;
+    }
+}````
+
+Wenn wir jetzt den Code ausführen werden wir feststellen, das das Senden der Nachricht eine Exception auslöst.
+Das hat zu diesem Zeitpunkt zwei Gründe:
+1. Wir haben für das Kommando `PlaceOrder` noch kein Ziel konfiguriert
+2. Es existieren die Nachrichtentabellen des Zielendpunktes noch nicht
+
+Der ersten Punkt lässt sich schnell abarbeiten.
+Dem zweiten Punkt widmen wir uns in [Empfangen und Verarbeiten von Nachrichten](#empfangen-und-verarbeiten-von-nachrichten)
+
+### Konfigurieren des Routings
+
+Wir haben die Konfiguration des Routings für den  Zielendpunkt in der Erstellung unserer Vorlage entsprechend vorbereitet.
+Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend in der `Program.cs` die Anweisung `UseSqlServer` an:
+````csharp
+        .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+            schemaName: ContextName,
+            routing =>
+            {
+                // Here we configure our message routing
+                routing.RouteToEndpoint(typeof(PlaceOrder), "Ordering");
+            },
+            endpointToSchemaMappings: new Dictionary<string, string>()
+            {
+                // Here we configure our endpoint schema mappings
+                { "Ordering", "Sales" },
+            });
+````
+
+## Empfangen und Verarbeiten von Nachrichten
+
+### Erstellen eines Handlers 
+
+Nachdem wir das erste Kommando erstellt haben, können wir jetzt einen dazugehörigen Handler erstellen.
+ 
 
 ## Mehrere Endpunkte
 
