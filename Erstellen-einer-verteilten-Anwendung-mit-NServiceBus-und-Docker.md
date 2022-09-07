@@ -9,7 +9,7 @@ Mit den verschieden Vorlagen aus dem Paket können wir uns voll auf die Implemen
 
 Die Anwendung, die wir erstellen, implementiert einen fiktiven Internetshop inkl. der im Backend notwendigen Auftragsverarbeitung und Lagerverwaltung - wenn auch für den Workshop stark vereinfacht. 
 
-Ein Benutzer kann dabei über eine Website ein Produkt bestellen. Nach der Bestellung wird geprüft, ob das Produkt noch in ausreichender Menge vorhanden ist. Gleichzeitig wird der Bestellung ein Zeitfenster zugeteilt in dessen Rahmen der Auftrag storniert werden kann. Erst wenn das Zeitfenster verstrichen ist und wenn das Produkt auch verfügbar ist wird der Auftrag freigegeben.
+Ein Benutzer kann dabei über eine Website ein Produkt bestellen. Nach der Bestellung wird geprüft, ob das Produkt überhaupt vorhanden ist. Gleichzeitig wird der Bestellung ein Zeitfenster zugeteilt in dessen Rahmen der Auftrag storniert werden kann. Erst wenn das Zeitfenster verstrichen ist und wenn das Produkt auch verfügbar ist wird der Auftrag freigegeben.
 
 Unsere Lösung umfasst dabei zwei logische Services:
 
@@ -377,9 +377,104 @@ public class OrderPlacedHandler
 
 ## Einführung in Sagas
 
+> Anforderung: Nach der Bestellung wird geprüft, ob das Produkt überhaupt vorhanden ist. Gleichzeitig wird der Bestellung ein Zeitfenster zugeteilt in dessen Rahmen der Auftrag storniert werden kann. Erst wenn das Zeitfenster verstrichen ist und wenn das Produkt auch verfügbar ist wird der Auftrag freigegeben.
+
+Um die Anforderung zu erfüllen beschäftigen wir uns jetzt mit dem Thema `Saga`.
+
+### Basics
+
+Sagas ermöglichen uns den Zustand zwischen der Verarbeitung verschiedener Nachrichten zu speichern und bei der Verarbeitung der Nachrichten auf den aktuellen Zustand zuzugreifen. 
+
+Um mit dem Thema zu beginnen werfen wir einen Blick auf den folgenden Code:
+````csharp
+    public class GracePeriod
+        : IHandleMessages<OrderStockConfirmed>
+        , IHandleMessages<OrderStockRejected>
+    {
+        private readonly ILogger _logger;
+
+        public GracePeriod(ILogger<GracePeriod> logger)
+        {
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        public Task Handle(OrderStockConfirmed message, IMessageHandlerContext context)
+        {
+            _logger.LogInformation("Received {MessageType} for OrderId: {OrderId}", nameof(OrderStockConfirmed), message.OrderId);
+            return Task.CompletedTask;
+        }
+
+        public Task Handle(OrderStockRejected message, IMessageHandlerContext context)
+        {
+            _logger.LogInformation("Received {MessageType} for OrderId: {OrderId}", nameof(OrderStockRejected), message.OrderId);
+            return Task.CompletedTask;
+        }
+    }
+````
+
+Bisher noch nicht wirklich etwas Besonderes, wir abonnieren und behandeln hier nur zwei Ereignisse innerhalb einer Klasse.
+Wie erwähnt können Sagas jedoch auch ihren Zustand speichern. Das implementieren wir im nächsten Schritt.
+
+### Saga-Zustand
+
+Damit eine Saga den Zustand speichern kann muss die Klasse für den Zustand die Schnittstelle IContainSagaData implementieren.
+> Anmerkung: Alternativ kann unsere Zustandsklasse auch von der Klasse `ContainSagaData` erben, dann müssen die Eigenschaften aus dem Interface nicht extra implementiert werden.
+
+Beginnen wir also mit der Implementierung unserer Zustandsklasse:
+````
+public class GracePeriodState : IContainSagaData
+{
+    public Guid Id { get; set; }
+    public string Originator { get; set; }
+    public string OriginalMessageId { get; set; }
+    public bool StockConfirmed { get; set; }
+}
+````
+oder alternativ:
+````csharp
+public class GracePeriodState : ContainSagaData
+{
+    public bool StockConfirmed { get; set; }
+}
+````
+> Wohin mit der Klasse?
+Der Zustand einer Saga ist privat für die Saga. Keine anderen Komponenten sollten Zugriff auf deren Zustand haben. Daher bietet sich an, die Zustandsklasse als geschachteltete Klasse in der Saga zu erstellen. Dies verdeutlich auch noch einmal die enge Bindung der Saga und ihrem Zustand.
+
+Um der Sage bekanntzugeben, welche Klasse die Zustandklasse ist, vererben wir von `Saga<TData>` wobei `TData` die Typ Zustandsklasse ist:
+````csharp
+public class GracePeriod : Saga<GracePeriod.GracePeriodState>
+    , IHandleMessages<OrderStockConfirmed>
+    , IHandleMessages<OrderStockRejected>
+{
+    private readonly ILogger _logger;
+
+    public GracePeriod(ILogger<GracePeriod> logger)
+    {
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
+    public Task Handle(OrderStockConfirmed message, IMessageHandlerContext context)
+    {
+        _logger.LogInformation("Received {MessageType} for OrderId: {OrderId}", nameof(OrderStockConfirmed), message.OrderId);
+        return Task.CompletedTask;
+    }
+
+    public Task Handle(OrderStockRejected message, IMessageHandlerContext context)
+    {
+        _logger.LogInformation("Received {MessageType} for OrderId: {OrderId}", nameof(OrderStockRejected), message.OrderId);
+        return Task.CompletedTask;
+    }
+
+    public class GracePeriodState : ContainSagaData
+    {
+        public bool StockConfirmed { get; set; }
+    }
+}
+````
+
 ### Timeouts
 
 ## Weiterführende Links
 - [Use ASP.NET Core SignalR with Blazor](https://docs.microsoft.com/en-us/aspnet/core/blazor/tutorials/signalr-blazor?view=aspnetcore-6.0&tabs=visual-studio&pivots=server)
 - [Erstellen des Webshop-Projektes](Erstellen-des-WebshopsProjektes)
-
+- [Saga Basics](https://docs.particular.net/tutorials/nservicebus-sagas/1-saga-basics/)
