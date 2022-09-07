@@ -72,6 +72,13 @@ Eine Bibliothek für Nachrichten sollte eigenständig sein, sie sollte also nur 
 
 Wir verzichten deshalb auch auf die Verwendung von Marker-Interfaces - wie im ersten Teil kurz erklärt - und verwenden für die Konfiguration der Nachrichtenarten das Feature diese mittels Konventionen definieren zu können. 
 
+### Erzeugen der Nachrichten-Assembly
+Wie erzeugen zunächst eine Nachrichten-Assembly die die Nachrichten für `Sales`enthält.
+
+1. Erzeugen der Projektmappe (Solution) unter `Sales` ein neues Projekt erzeugen undKlassenbibliothek (Class Library project) wählen.
+1. Als Namen `Sales.Messages' vergeben.
+1. Die automatisch erstellte Datei `Class1.cs` aus dem Projekt entfernen.
+1. Im Projekt `Sales.ECommerce` eine Referenz auf `Sales.Messages` hinzufügen.
 
 ## Mehrere Endpunkte
 
