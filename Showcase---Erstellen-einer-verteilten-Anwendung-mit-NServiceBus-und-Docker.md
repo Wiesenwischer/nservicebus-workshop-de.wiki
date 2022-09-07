@@ -1,10 +1,11 @@
+## Einleitung
 Nachdem wir in [Erstellen eines Endpunktes von Grund auf](https://github.com/Wiesenwischer/nservicebus-workshop-de/wiki/Erstellen-eines-Endpunktes-von-Grund-auf) das Verständnis aufgebaut und die Grundlage für einen produktionsreifen Endpunkt geschaffen haben, beginnen wir jetzt mit der Erstellung eines verteilten Systems mit mehreren Endpunkten und setzten dabei auf eine nachrichtenbasierte Kommunikation zwischen diesen.
 Dabei greifen wir auf Vorlagen aus dem Paket [WiesenwischerTemplates](https://www.nuget.org/packages/WiesenwischerTemplates) zurück. Das Paket beinhaltet neben den bereits erwähnten Vorlagen aus der Einführung auch eine Vorlage für einen Endpunkt, der auf die dort beschriebene Schritte aufsetzt.
 Mit den verschieden Vorlagen aus dem Paket können wir uns voll auf die Implementierung der fachlichen Anforderungen konzentrieren und bauen dabei auf eine produktionsreife Infrastruktur auf.
 
 > Anmerkung: Die aus [Erstellen eines Endpunktes von Grund auf](https://github.com/Wiesenwischer/nservicebus-workshop-de/wiki/Erstellen-eines-Endpunktes-von-Grund-auf) erstellten Building Blocks sind ebenfalls mit den bekannten Namen als Pakete auf [nuget](https://www.nuget.org/profiles/Wiesenwischer) verfügbar und werden als solche in den Vorlagen wieder verwendet.
 
-## Einleitung
+## Showcase
 
 Die Anwendung, die wir erstellen, implementiert einen fiktiven Internetshop inkl. der im Backend notwendigen Auftragsverarbeitung und Lagerverwaltung - wenn auch für den Workshop stark vereinfacht. 
 
@@ -22,15 +23,12 @@ ist ein Backend-Dienst, der die eigentliche Auftragsbearbeitung verantwortet.
 ### Stock
     Stock beinhaltet nur einen Endpunkt, der für die Reservierung der Produkte verantwortlich ist.
 
-## Implementierung
+## Erste Schritte
 
-### Erste Schritte
 Wir beginnen zunächst wieder mit der Erstellung einen leeren Projektmappe im Ordner `src` und benennen diese `Showcase`.
 Die logischen Servicegrenzen bilden wir in Unterordnern ab und starten unsere Implementierung mit `Sales`.
 
-### Sales
-
-#### Erstellen der Webshops
+## Erstellen des Webshops
 
 Den Webshop implementieren wir als `Blazor Server App` und setzen dabei `SignalR` ein.
 Um unseren Webshop (und somit unsere Client UI) zu erstellen sind zunächst folgende Schritte notwendig:
@@ -48,14 +46,19 @@ Damit wir Nachrichten versenden uns empfangen können sind zudem folgende Schrit
 Die o.a. Schritte können Schritt-für-Schritt durchgeführt werden. Ein Link dazu ist unter [Weiterführende Links](#weiterführende-links) zu finden.
 Alternativ kann aber auch aus dem Repository der Stand mit dem Tag `showcase-starting-point` ausgecheckt werden. Dieser enthält die o.a. Schritte bereits.
 
-#### Senden eines Kommandos
+## Senden eines Kommandos
 
-Wir beginnen 
+### Was sind Nachrichten
 
-1. Mehrere Endpunkte
-1. Veröffentlichen von Ereignissen
-1. Einführung in Sagas
-    1. Timeouts
+### Organisieren von Nachrichten
+
+## Mehrere Endpunkte
+
+## Veröffentlichen von Ereignissen
+
+## Einführung in Sagas
+
+### Timeouts
 
 ## Weiterführende Links
 - [Use ASP.NET Core SignalR with Blazor](https://docs.microsoft.com/en-us/aspnet/core/blazor/tutorials/signalr-blazor?view=aspnetcore-6.0&tabs=visual-studio&pivots=server)
