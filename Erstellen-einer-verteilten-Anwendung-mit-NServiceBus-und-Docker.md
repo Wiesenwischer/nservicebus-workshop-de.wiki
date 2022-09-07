@@ -602,7 +602,12 @@ namespace Sales.Ordering.Application.Sagas
 
 > Anmerkung: Das Zuweisen der Eigenschaft `OrderId` ist nicht notwendig. da dies unsere so genannte Correlation Id ist, kann dies NServiceBus für uns automatisch übernehmen.
 
+Aber wie soll jemals die Eigenschaft `GracePeriodIsOver` auf True gesetzt werden? Wie kann man dies überhaupt erreichen?
+Dazu schauen wir uns ein weites Feature von Sagas an: [Timeouts](#timeouts)
+
 ### Timeouts
+
+
 
 ## Weiterführende Links
 - [Use ASP.NET Core SignalR with Blazor](https://docs.microsoft.com/en-us/aspnet/core/blazor/tutorials/signalr-blazor?view=aspnetcore-6.0&tabs=visual-studio&pivots=server)
