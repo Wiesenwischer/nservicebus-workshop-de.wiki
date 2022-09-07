@@ -1770,6 +1770,236 @@ Somit ist aus das erste und letzte offene `TODO: consider moving common endpoint
 
 ### Health-Checks
 
+Wir wollen nun den Zustand unseres Endpunkts überwachen können. Dazu werden wir Health Checks verwenden.
+
+[Asp Core Health Checks](https://docs.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-6.0)
+
+Zunächst werden wir hierfür einen Container verwenden der eine Übersichtsseite zur Verfügung stellt. Dieser ist bereits in einem Template:
+[WiesenwischerTemplates](https://www.nuget.org/packages/WiesenwischerTemplates)
+vorbereitet.
+
+Das Template installieren wir mit über die Konsole mit dem Befehl:
+
+````
+dotnet new -i WiesenwischerTemplates
+````
+
+Mit dem Befehl 
+````
+dotnet new healthmonitor -h
+````
+können wir uns eine Hilfe zum Template für den health monitor anschauen.
+Das Template kann mit Parametern verwendet werden. Wir verwenden jedoch den Standard ohne Parameter
+
+Hierzu öffnen wir eine Konsole und navigieren zu dem Pfad: `src\Microservices-Templates` und führen dort folgenden Befehl aus:
+
+````
+dotnet new healthmonitor
+````
+
+Anschließend binden wir das neu erstellte Projekt das nun unter `src\Microservices-Templates\ITOps.HealthMonitor\ITOps.HealthMonitor.csproj` liegt in die Solution ein.
+
+Dieses Template stellt eine `docker-compose.healthmonitor.yml` Datei zur Verfügung.
+Wir kopieren hieraus die Einstellungen in die Docker Dateien welche anschließend folgendermaßen aussehen sollten:
+
+`docker-compose.yml` 
+
+````
+version: '3.8'
+
+services:
+  sqldb:
+    image: "mcr.microsoft.com/mssql/server"
+
+  nservicebusendpoint:
+    image: ${DOCKER_REGISTRY-}nservicebusendpoint
+    build:
+      context: .
+      dockerfile: NServiceBusEndpoint/Dockerfile
+    depends_on:
+      - sqldb
+
+  itops.healthmonitor:
+    image: ${DOCKER_REGISTRY-}itopshealthmonitor
+    build:
+      context: .
+      dockerfile: ITOps.HealthMonitor/Dockerfile
+````
+
+`docker-compose.override.yml`
+
+````
+version: '3.8'
+
+services:
+  sqldb:
+    ports:
+      - "1533:1433"
+    environment:
+      SA_PASSWORD: "P@ssw0rd!#"
+      ACCEPT_EULA: "Y"
+
+  nservicebusendpoint:
+    environment:
+      - DOTNET_ENVIRONMENT=Development
+      - ConnectionStrings__ServiceBus=Data Source=sqldb;Database=Messaging;User ID=sa;Password=P@ssw0rd!#;Max Pool Size=100;Trust Server Certificate=True
+      - ServiceBusTimeToWaitBeforeTriggeringCircuitBreaker=120
+
+  itops.healthmonitor:
+    ports:
+      - "5100:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:80
+````
+>ACHTUNG: Der Pfad zum Dockerfile wurde hier angepasst!
+ 
+Anschließend löschen wir die `docker-compose.healthmonitor.yml` Datei
+
+Nachdem wir die Compose Datei aus Visual Studio gestarted haben können wir unter der Adresse
+
+http://localhost:5100/ die Oberfläche aufrufen wo künftig die Statuse unserer Container angezeigt werden sollen.
+
+Unter der URL:
+https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks
+sind einige Asp Core Health Checks  Pakete zu finden.
+
+In der Package-Manger Console wählen wir ggf. das Default Project: NServiceBusEndpoint aus und führen folgenden Befehle aus:
+
+````
+Install-Package AspNetCore.HealthChecks.SqlServer
+Install-Package AspNetCore.HealthChecks.UI.Client
+````
+
+oder alternativ fügen wir der `NServiceBusEndpoint.cs` folgendes hinzu:
+
+````
+<PackageReference Include="AspNetCore.HealthChecks.SqlServer" Version="6.0.2" />
+<PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="6.0.5" />
+````
+
+Dann erstellen wir uns einen Ordner `Extensions` und legen dort die Datei:  `ServiceCollectionExtensions.cs` an die folgendes beinhalten soll:
+
+````csharpusing Microsoft.Extensions.Diagnostics.HealthChecks;
+
+namespace NServiceBusEndpoint.Extensions
+{
+    public static class ServiceCollectionExtensions
+    {
+        public static IServiceCollection AddCustomHealthChecks(this IServiceCollection services, string connectionString)
+        {
+            var hcBuilder = services.AddHealthChecks();
+
+            hcBuilder.AddCheck("self", () => HealthCheckResult.Healthy(), new[] { "liveness" });
+
+            hcBuilder
+                .AddSqlServer(connectionString,
+                    name: "database",
+                    tags: new [] { "data", "sqldb" });
+
+            return services;
+        }
+    }
+}
+````
+
+Dannach legen wir eine `Startup.cs` im Hauptordner des Enpunktes an. Diese sieht folgendermaßen aus
+
+````csharp
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using NServiceBusEndpoint.Extensions;
+
+namespace NServiceBusEndpoint
+{
+    public class Startup
+    {
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+        }
+
+        public IConfiguration Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                options.UseSqlServer(Configuration.GetConnectionString(Program.TransportConnectionStringName),
+                    sqlServerOptionsAction: sqlOptions =>
+                    {
+                        sqlOptions.MigrationsAssembly(typeof(Startup).Assembly.GetName().Name);
+                        sqlOptions.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+                    });
+            });
+
+            services.AddControllers();
+
+            services.AddCustomHealthChecks(Configuration.GetConnectionString(Program.TransportConnectionStringName));
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app)
+        {
+            app.UseRouting();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
+                {
+                    Predicate = _ => true,
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
+                endpoints.MapHealthChecks("/liveness", new HealthCheckOptions
+                {
+                    Predicate = r => r.Name.Contains("self")
+                });
+
+                endpoints.MapDefaultControllerRoute();
+            });
+        }
+    }
+}
+````
+
+In der `Program.cs` entfernen wir die Methode ConfigureServices da dies nun in der `Startup.cs` aufgerufen wird und direkt nach CreateDefaultBuilder(args) ergänzen wir um:
+
+````csharp
+.ConfigureWebHostDefaults(builder =>
+{
+    builder.UseStartup<Startup>();
+})
+````
+
+damit die `Startup.cs` aufgerufen wird.
+
+Nun tragen wir in der `docker-compose.override.yml` den Health Check für unseren Endpunkt ein:
+
+````
+  itops.healthmonitor:
+    ports:
+      - "5100:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:80
+      - HealthChecksUI__HealthChecks__0__Name=NServiceBus server health check
+      - HealthChecksUI__HealthChecks__0__Uri=http://nservicebusendpoint/hc
+````
+
+Wenn wir anschließend die Compose Datei debuggen sollte der Health Check für unseren Endpunkt zu sehen sein.
+
+### Testen der Health checks
+
+Datenbank offline nehmen:
+
+Management Studio:
+Server name: host.docker.internal,1533
+Authentication: Sql Server Authentication
+Login: sa
+Password <Taken from `docker-compose.override.yml`>
+
 ### Nachrichtenkonfiguration
 
 #### Message-Conventions
