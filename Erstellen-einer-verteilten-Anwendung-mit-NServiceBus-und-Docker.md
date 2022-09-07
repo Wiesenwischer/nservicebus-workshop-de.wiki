@@ -356,6 +356,7 @@ public class OrderPlacedHandler
             {
                 OrderId = message.OrderId
             });
+            _logger.LogInformation("Published {MessageType} for {OrderId}",nameof(OrderStockConfirmed), message.OrderId);
         }
         else
         {
@@ -363,6 +364,7 @@ public class OrderPlacedHandler
             {
                 OrderId = message.OrderId
             });
+            _logger.LogInformation("Published {MessageType} for {OrderId}", nameof(OrderStockRejected), message.OrderId);
         }
     }
 
