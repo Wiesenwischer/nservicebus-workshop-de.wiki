@@ -187,7 +187,8 @@ dotnet new nsbendpoint-docker -p Sales.Ordering
 
 Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt dem Projekt einen Handler für unser Kommando hinzufügen.
 
-1. Erstellen eines Orders `Handlers`
+1. Erstellen eines Orders `Application`
+1. Erstellen eines Unterordners `Handlers`
 1. Erstellen einer neuen Klasse mit dem Namen `PlaceOrderHandler`
 1. Definieren der Klasse als `public` und implementieren der Schnittstelle `IHandleMessages<PlaceOrder>`
 1. Hinzufügen einer Logger-Instanz.
