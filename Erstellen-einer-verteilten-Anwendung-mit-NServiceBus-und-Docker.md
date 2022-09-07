@@ -494,9 +494,113 @@ Dafür tauschen wir das Interface `IHandleMessages` gegen `IAmStartedByMessages`
 Wir tauschen also erst einmal das Interface für beide Nachrichten aus:
 ````csharp
 public class GracePeriod : Saga<GracePeriod.GracePeriodState>
-    , IAmStartedBy<OrderStockConfirmed>
-    , IAmStartedBy<OrderStockRejected>
+    , IAmStartedByMessages<OrderStockConfirmed>
+    , IAmStartedByMessages<OrderStockRejected>
 ````
+
+Aber woher weiss die Saga, dass eine neue Instanz erstellt werden muss, oder eine vorhandene Instanz inkl. Zustand bereits existiert.
+Genau dies steuern wir in der Methode `ConfigureHowToFindSaga`.
+
+Als erstes einmal erweitern wir unsere Zustandklasse dahingehend, dass diese die Eigenschaft `OrderId` erhält.
+````csharp
+        public class GracePeriodState : ContainSagaData
+        {
+            public string OrderId { get; set; }
+            public bool StockConfirmed { get; set; }
+        }
+````
+
+Dann definieren wir ein Mapping zwischen den eingehenden Nachricht und der Saga.
+Dies erfolgt über folgenden Ausdruck:
+````csharp
+mapper.MapSaga(sagaData => sagaData.SagaPropertyName)
+    .ToMessage<MyMessageType>(message => message.MessagePropertyName);
+````
+
+Für unseren Fall verwenden wir jeweils die OrderId für die Beziehung:
+````csharp
+mapper.MapSaga(state => state.OrderId)
+    .ToMessage<OrderStockConfirmed>(msg => msg.OrderId)
+    .ToMessage<OrderStockRejected>(msg => msg.OrderId);
+````
+
+### Auftrags-Verarbeitung und Saga-Fertigstellung
+
+Wir erweitern unsere Nachrichten-Assembly zunächst um ein weiteres Event `OrderAccepted`:
+````csharp
+namespace Sales.Messages.Events
+{
+    public class OrderAccepted
+    {
+        public string? OrderId { get; set; }
+    }
+}
+````
+
+Um die Verarbeitung unseren Anforderungen entsprechend voranzutreiben erweitern wir die Saga noch wie folgt:
+````csharp
+using Sales.Messages.Events;
+using Stock.Messages.Events;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+
+namespace Sales.Ordering.Application.Sagas
+{
+    public class GracePeriod : Saga<GracePeriod.GracePeriodState>
+        , IAmStartedByMessages<OrderStockConfirmed>
+        , IAmStartedByMessages<OrderStockRejected>
+    {
+        private readonly ILogger _logger;
+
+        protected override void ConfigureHowToFindSaga(SagaPropertyMapper<GracePeriodState> mapper)
+        {
+            mapper.MapSaga(state => state.OrderId)
+                .ToMessage<OrderStockConfirmed>(msg => msg.OrderId)
+                .ToMessage<OrderStockRejected>(msg => msg.OrderId)
+        }
+
+        public GracePeriod(ILogger<GracePeriod> logger)
+        {
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        public async Task Handle(OrderStockConfirmed message, IMessageHandlerContext context)
+        {
+            _logger.LogInformation("Received {MessageType} for OrderId: {OrderId}", nameof(OrderStockConfirmed), message.OrderId);
+
+            Data.StockConfirmed = true;
+            await ContinueOrderProcess(context);
+        }
+
+        public Task Handle(OrderStockRejected message, IMessageHandlerContext context)
+        {
+            _logger.LogInformation("Received {MessageType} for OrderId: {OrderId}", nameof(OrderStockRejected), message.OrderId);
+            
+            MarkAsComplete();
+            return Task.CompletedTask;
+        }
+
+        private async Task ContinueOrderProcess(IMessageHandlerContext context)
+        {
+            if (Data.GracePeriodIsOver && Data.StockConfirmed)
+            {
+                await context.Publish(new OrderAccepted
+                {
+                    OrderId = Data.OrderId
+                });
+            }
+        }
+
+        public class GracePeriodState : ContainSagaData
+        {
+            public string OrderId { get; set; }
+            public bool GracePeriodIsOver { get; set; }
+            public bool StockConfirmed { get; set; }
+        }
+    }
+}
+````
+
+> Anmerkung: Das Zuweisen der Eigenschaft `OrderId` ist nicht notwendig. da dies unsere so genannte Correlation Id ist, kann dies NServiceBus für uns automatisch übernehmen.
 
 ### Timeouts
 
