@@ -149,15 +149,13 @@ Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend
 ````csharp
 .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
     schemaName: ContextName,
-    routing =>
+    transport =>
     {
         // Here we configure our message routing
+        var routing = transport.Routing();
         routing.RouteToEndpoint(typeof(PlaceOrder), "Ordering");
-    },
-    endpointToSchemaMappings: new Dictionary<string, string>()
-    {
-        // Here we configure our endpoint schema mappings
-        { "Ordering", "Sales" },
+
+        transport.UseSchemaForEndpoint("Ordering", "Sales");
     });
 ````
 
