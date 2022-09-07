@@ -234,6 +234,24 @@ namespace Sales.Messages.Events
     }
 }
 ````
+
+### Publizieren des Ereignisses
+
+Wir publizieren das Ereignis indem wir die `Handle`-Methode der Klasse  `PlaceOrderHandler`entsprechend anpassen:
+````csharp
+public Task Handle(PlaceOrder message, IMessageHandlerContext context)
+{
+    _logger.LogInformation("Received PlaceOrder: {@Message}", message);
+
+    var orderPlaced = new OrderPlaced
+    {
+        OrderId = message.OrderId,
+        ClientId = message.ClientId,
+        ProductId = message.ProductId
+    };
+    return context.Publish(orderPlaced);
+}
+````
 ## Einführung in Sagas
 
 ### Timeouts
