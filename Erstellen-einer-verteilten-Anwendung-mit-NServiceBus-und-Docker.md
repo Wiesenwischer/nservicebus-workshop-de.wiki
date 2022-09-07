@@ -173,7 +173,7 @@ dotnet new nsbendpoint-docker -n Ordering -c Sales
 
 ### Erstellen eines Handlers 
 
-Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt einen dazugehörigen Handler erstellen.
+Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt dem Projekt einen Handler für unser Kommando hinzufügen.
 
 
 ## Publizieren von Ereignissen
