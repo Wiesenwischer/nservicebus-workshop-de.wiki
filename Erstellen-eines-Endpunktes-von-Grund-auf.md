@@ -1964,7 +1964,8 @@ namespace NServiceBusEndpoint
 }
 ````
 
-In der `Program.cs` entfernen wir die Methode ConfigureServices da dies nun in der `Startup.cs` aufgerufen wird und direkt nach CreateDefaultBuilder(args) ergänzen wir um:
+In der `Program.cs` entfernen wir die Methode ConfigureServices da dies nun in der `Startup.cs` aufgerufen wird.
+Die Eigenschaft: TransportConnectionStringName machen wir öffentlich und direkt nach CreateDefaultBuilder(args) ergänzen wir um:
 
 ````csharp
 .ConfigureWebHostDefaults(builder =>
