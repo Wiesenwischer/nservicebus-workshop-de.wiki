@@ -167,13 +167,20 @@ Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend
 Wir erstellen für die Verarbeitung einen neuen Endpunkt im Ordner 'Sales'.
 Dazu verwenden wir unsere Vorlage.
 
-1. In der Konsole in das Verzeichnis 'src/ShowCase' wechseln.
+> Anmerkung: Sollte das Vorlagenpaket `WiesenwischerTemplates` noch nicht installiert sein, kann dies mit folgendem Kommando auf der Konsole durchgeführt werden:
+    ```` 
+    dotnet new -i WiesenwischerTemplates
+    ````
+
+1. In der Konsole in das Verzeichnis 'src/ShowCase/Sales' wechseln.
 1. Erzeugen eines neuen Endpunkt-Projektes mit dem Namen 'Sales.Ordering'.
 ````
-dotnet new nsbendpoint-docker -n Ordering -c Sales
+dotnet new nsbendpoint-docker -p Sales.Ordering
 ````
 1. Hinzufügen einer Referenz auf `Sales.Messages`, um Zugriff auf unsere Nachricht `PlaceOrder` zu bekommen.
 ### Erstellen eines Handlers 
+1. Anpassen des Schemas auf 'Sales'
+1. Anpassen des Endpunktnamens auf 'Ordering'
 
 Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt dem Projekt einen Handler für unser Kommando hinzufügen.
 
