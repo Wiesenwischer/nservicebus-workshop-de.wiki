@@ -1891,6 +1891,7 @@ namespace NServiceBusEndpoint.Extensions
             var hcBuilder = services.AddHealthChecks();
 
             hcBuilder.AddCheck("self", () => HealthCheckResult.Healthy(), new[] { "liveness" });
+            hcBuilder.AddCheck("servicebus", () => Program.ServiceBusState, new[] { "messaging", "nservicebus" });
 
             hcBuilder
                 .AddSqlServer(connectionString,
@@ -1972,6 +1973,20 @@ Die Eigenschaft: TransportConnectionStringName machen wir öffentlich und direkt
 {
     builder.UseStartup<Startup>();
 })
+````
+
+Ergänzen der `Program.cs` um das Feld ServiceBusState
+
+````csharp
+public partial class Program
+{
+    public static HealthCheckResult ServiceBusState { get; private set; }
+````
+
+sowie in der try Methode vor host.Run()
+
+````csharp
+   ServiceBusState = HealthCheckResult.Healthy();
 ````
 
 damit die `Startup.cs` aufgerufen wird.
