@@ -141,7 +141,7 @@ Dem zweiten Punkt widmen wir uns in [Empfangen und Verarbeiten von Nachrichten](
 
 ### Konfigurieren des Routings
 
-Wir haben die Konfiguration des Routings für den  Zielendpunkt in der Erstellung unserer Vorlage entsprechend vorbereitet.
+Wir haben die Konfiguration des Routings für den Zielendpunkt in der Erstellung unserer Vorlage entsprechend vorbereitet.
 Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend in der `Program.cs` die Anweisung `UseSqlServer` an:
 ````csharp
 .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
@@ -160,12 +160,21 @@ Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend
 
 ## Empfangen und Verarbeiten von Nachrichten
 
+### Erstellen eines weiteren Endpunktes
+
+Wir erstellen für die Verarbeitung einen neuen Endpunkt im Ordner 'Sales'.
+Dazu verwenden wir unsere Vorlage.
+
+1. In der Konsole in das Verzeichnis 'src/ShowCase' wechseln
+2. Erzeugen eines neuen Endpunkt-Projektes mit dem Namen 'Sales.Ordering'
+````
+dotnet new nsbendpoint-docker -n Ordering -c Sales
+````
+
 ### Erstellen eines Handlers 
 
-Nachdem wir das erste Kommando erstellt haben, können wir jetzt einen dazugehörigen Handler erstellen.
- 
+Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt einen dazugehörigen Handler erstellen.
 
-## Mehrere Endpunkte
 
 ## Publizieren von Ereignissen
 
