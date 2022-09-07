@@ -165,18 +165,47 @@ Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend
 Wir erstellen für die Verarbeitung einen neuen Endpunkt im Ordner 'Sales'.
 Dazu verwenden wir unsere Vorlage.
 
-1. In der Konsole in das Verzeichnis 'src/ShowCase' wechseln
-2. Erzeugen eines neuen Endpunkt-Projektes mit dem Namen 'Sales.Ordering'
+1. In der Konsole in das Verzeichnis 'src/ShowCase' wechseln.
+1. Erzeugen eines neuen Endpunkt-Projektes mit dem Namen 'Sales.Ordering'.
 ````
 dotnet new nsbendpoint-docker -n Ordering -c Sales
 ````
-
+1. Hinzufügen einer Referenz auf `Sales.Messages`, um Zugriff auf unsere Nachricht `PlaceOrder` zu bekommen.
 ### Erstellen eines Handlers 
 
 Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt dem Projekt einen Handler für unser Kommando hinzufügen.
 
+1. Erstellen eines Orders `Handlers`
+1. Erstellen einer neuen Klasse mit dem Namen `PlaceOrderHandler`
+1. Definieren der Klasse als `public` und implementieren der Schnittstelle `IHandleMessages<PlaceOrder>`
+1. Hinzufügen einer Logger-Instanz.
+1. Innerhalb der `Handle`-Methode die Logger-Instanz nutzen, um den Empfang der Nachricht entsprechend zu protokollieren.
+
+Die Klasse `PlaceOrderHandler` sollte jetzt wie folgt aussehen:
+````csharp
+public class PlaceOrderHandler :
+    IHandleMessages<PlaceOrder>
+{
+    private readonly  ILogger _logger;
+
+    public PlaceOrderHandler(ILogger<PlaceOrderHandler> logger)
+    {
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
+    public Task Handle(PlaceOrder message, IMessageHandlerContext context)
+    {
+        _logger.LogInformation("Received PlaceOrder: {@Message}", message);
+        return Task.CompletedTask;
+    }
+}
+````
 
 ## Publizieren von Ereignissen
+
+### Ereignisse 
+
+Ein Ereignis (event) ist eine weitere Nachrichtenart die an einen oder mehrere Empfänger publiziert wird. Im Gegensatz zu einem Kommando (command), das nur an einen Empfänger gesendet wird.
 
 ## Einführung in Sagas
 
