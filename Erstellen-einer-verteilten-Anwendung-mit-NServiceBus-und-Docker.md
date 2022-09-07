@@ -472,6 +472,32 @@ public class GracePeriod : Saga<GracePeriod.GracePeriodState>
 }
 ````
 
+Innerhalb der Saga haben wir über die Eigenschaft `Data` Zugriff auf den Zustand.
+
+Die Vererbung von Saga<TData> zwingt uns jedoch noch die abstrakte Methode `ConfigureHowToFindSaga` zu implementieren.
+````csharp
+protected override void ConfigureHowToFindSaga(SagaPropertyMapper<GracePeriodState> mapper)
+{
+   throw new NotImplementedException();
+}
+````
+Dabei belessen wir es erstmal und schauen uns zunächst an, wie denn Sagas gestartet werden.
+
+### Wie werden Sagas initiiert bzw. gestartet?
+
+Erst einmal wird überhaupt geprüft, welche Saga denn beim Empfang einer Nachricht überhaupt in Frage kommt.
+Dann wird entschieden, ob eine neue Saga-Instanz überhaupt initiiert werden darf.
+Dazu muss der Saga mitgeteilt werden, welche Nachrichten überhaupt eine neue Saga starten dürfen.
+Dafür tauschen wir das Interface `IHandleMessages` gegen `IAmStartedByMessages`.
+> Achtung: Dies müssen wir für alle Nachrichten machen, die die Saga theoretisch starten können. Dabei ist zu bedenken das Nachrichten out-of-order verarbeitet werden können.
+
+Wir tauschen also erst einmal das Interface für beide Nachrichten aus:
+````csharp
+public class GracePeriod : Saga<GracePeriod.GracePeriodState>
+    , IAmStartedBy<OrderStockConfirmed>
+    , IAmStartedBy<OrderStockRejected>
+````
+
 ### Timeouts
 
 ## Weiterführende Links
