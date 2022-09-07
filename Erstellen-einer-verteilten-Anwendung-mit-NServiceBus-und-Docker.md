@@ -59,6 +59,7 @@ Beispiel eines Kommandos:
 ````csharp
 public class PlaceOrder
 {
+    public string OrderId { get; set; }
     public string ClientId { get; set; }
     public string ProductId { get; set; }
 }
@@ -115,6 +116,7 @@ public async Task PlaceOrder(Product product)
 {
     var placeOrder = new PlaceOrder
     {
+        OrderId = Guid.NewGuid().ToString(),
         ClientId = this.Context.ConnectionId,
         ProductId = product.Identifier
     };
@@ -206,7 +208,22 @@ public class PlaceOrderHandler :
 ### Ereignisse 
 
 Ein Ereignis (event) ist eine weitere Nachrichtenart die an einen oder mehrere Empfänger publiziert wird. Im Gegensatz zu einem Kommando (command), das nur an einen Empfänger gesendet wird.
+Die Erstellung eines Ereignisses sowie die Behandlung erfolgt genauso wie bei einem Kommando.
 
+### Erstellen eines Eregnisse
+
+Wir erstellen unser erstes Ereignis im Order `Events`.
+````csharp
+namespace Sales.Messages.Events
+{
+    public class OrderPlaced
+    {
+        public string OrderId { get; set; }
+        public string ClientId { get; set; }
+        public string ProductId { get; set; }
+    }
+}
+````
 ## Einführung in Sagas
 
 ### Timeouts
