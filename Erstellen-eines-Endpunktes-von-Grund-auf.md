@@ -2214,11 +2214,50 @@ Wir passen zudem auch noch die `Program.cs`an, um den Bootstrapping-Code entspre
 #### Refactoring von UseSqlServer
 
 ````csharp
+public static EndpointConfiguration UseSqlServer(this EndpointConfiguration endpointConfiguration,
+    string connectionString, string schemaName, Action<TransportExtensions<SqlServerTransport>> configureTransport)
+{
+    var transport = endpointConfiguration.UseTransport<SqlServerTransport>();
+    transport.ConnectionString(connectionString);
+    transport.DefaultSchema(schemaName);
+    transport.UseSchemaForQueue("error", "dbo");
+    transport.UseSchemaForQueue("audit", "dbo");
+
+    var subscriptions = transport.SubscriptionSettings();
+    subscriptions.DisableSubscriptionCache();
+
+    subscriptions.SubscriptionTableName(
+        tableName: "Subscriptions",
+        schemaName: "dbo");
+
+    var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
+    persistence.ConnectionBuilder(
+        connectionBuilder: () => new SqlConnection(connectionString));
+    var dialect = persistence.SqlDialect<SqlDialect.MsSqlServer>();
+    dialect.Schema(schemaName);
+    persistence.TablePrefix("");
+
+    configureTransport?.Invoke(transport);
+
+    return endpointConfiguration;
+}
 ````
 
 Und die individuelle Konfiguration  des Transportes erfolgt dann in der `Program.cs` wie folgt:
 
 ````csharp
+.UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+    schemaName: ApplicationDbContext.DefaultSchema,
+    transport =>
+    {       
+        // Here we configure our message routing
+        // var routing = transport.Routing();
+        // routing.RouteToEndpoint(typeof(MyMessage), "DestinationEndpointName");
+        // routing.RouteToEndpoint(typeof(MyMessage).Assembly, "DestinationEndpointName")
+
+        // Here we configure the schema mappings
+        // transport.UseSchemaForEndpoint("MyEndpoint1", "Schema1");
+    });
 ````
 
 ### Verbesserte Fehlerausgabe
@@ -2257,18 +2296,30 @@ und ergänzen die Methode `CreateSerilogLogger` in der `Program.cs`
 
 ### Circuit Breaker
 
-Nun passen wir die `EndpointConfigurationExtensions.cs` im Project `NServiceBus.Customization` an, um festzulegen nach welcher Zeit der Circuit Breaker auslösen soll. Der Circuit Breaker ist eine Art Sicherung die ausgelöst wird wenn NServiceBus längere Zeit keine Nachrichten verarbeiten kann. (In unserem Fall also z.B. wenn die Datenbank nicht verfügbar ist)
+Der Circuit Breaker ist eine Art Sicherung die ausgelöst wird wenn NServiceBus längere Zeit keine Nachrichten verarbeiten kann. (In unserem Fall also z.B. wenn die Datenbank nicht verfügbar ist)
 
 Weitere Infos erhält man zum Beispiel hier:
 [Circuit breaker Pattern](https://docs.microsoft.com/de-de/azure/architecture/patterns/circuit-breaker)
 
-````csharp
-    public static EndpointConfiguration ConfigureCircuitBreaker(this EndpointConfiguration endpointConfiguration, int timeOutInMinutes)
-    {
-        endpointConfiguration.TimeToWaitBeforeTriggeringCriticalErrorOnTimeoutOutages(TimeSpan.FromMinutes(timeOutInMinutes));
+Wir passen hierfür den Aufruf in der `Program.cs` für `UseSqlServer` folgendermaßen an:
 
-        return endpointConfiguration;
-    }
+````csharp
+.UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+        schemaName: ApplicationDbContext.DefaultSchema,
+        transport =>
+        {
+            transport.TimeToWaitBeforeTriggeringCircuitBreaker(
+                TimeSpan.FromMinutes(configuration.GetValue("ServiceBusTimeToWaitBeforeTriggeringCircuitBreaker",
+                    DefaultTimeInMinutesToWaitBeforeTriggeringCircuitBreaker)));
+            
+            // Here we configure our message routing
+            // var routing = transport.Routing();
+            // routing.RouteToEndpoint(typeof(MyMessage), "DestinationEndpointName");
+            // routing.RouteToEndpoint(typeof(MyMessage).Assembly, "DestinationEndpointName")
+
+            // Here we configure the schema mappings
+            // transport.UseSchemaForEndpoint("MyEndpoint1", "Schema1");
+        });
 ````
 ### Limit Message-Processing for Debugging
 
