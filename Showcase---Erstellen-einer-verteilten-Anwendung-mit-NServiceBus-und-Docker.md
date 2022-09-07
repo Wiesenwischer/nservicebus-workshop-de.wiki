@@ -11,21 +11,43 @@ Die Anwendung, die wir erstellen, implementiert einen fiktiven Internetshop inkl
 Ein Benutzer kann dabei über eine Website ein Produkt bestellen. Nach der Bestellung wird geprüft, ob das Produkt noch in ausreichender Menge vorhanden ist. Gleichzeitig wird der Bestellung ein Zeitfenster zugeteilt in dessen Rahmen der Auftrag storniert werden kann. Erst wenn das Zeitfenster verstrichen ist und wenn das Produkt auch verfügbar ist wird der Auftrag freigegeben.
 
 Unsere Lösung umfasst dabei zwei logische Services:
-- `Sales`
-    Sales wiederum beinhaltet zwei Endpunkte:
-    - `Sales.ECommerce`   
-    ist der eigentliche Webshop und stellt somit den Einstieg und die UI als Webanwendung bereit.
-    - `Sales.Ordering`
-    ist ein Backend-Dienst, der die eigentliche Auftragsbearbeitung verantwortet.
-- `Stock`
+
+### Sales
+Sales beinhaltet zwei Endpunkte:
+- `Sales.ECommerce`   
+ist der eigentliche Webshop und stellt somit den Einstieg und die UI als Webanwendung bereit.
+- `Sales.Ordering`
+ist ein Backend-Dienst, der die eigentliche Auftragsbearbeitung verantwortet.
+
+### Stock
     Stock beinhaltet nur einen Endpunkt, der für die Reservierung der Produkte verantwortlich ist.
 
-## Erste Schritte
+## Implementierung
+
+### Erste Schritte
 Wir beginnen zunächst wieder mit der Erstellung einen leeren Projektmappe im Ordner `src` und benennen diese `Showcase`.
 Die logischen Servicegrenzen bilden wir in Unterordnern ab und starten unsere Implementierung mit `Sales`.
 
+### Sales
 
-1. Senden eines Kommandos
+#### Erstellen der Webshops
+
+Den Webshop implementieren wir als `Blazor Server App` und setzen dabei `SignalR` ein.
+Um unseren Webshop (und somit unsere Client UI) zu erstellen sind zunächst folgende Schritte notwendig:
+- Erstellen des Blazor-Projekts
+- Hinzufügen der SignalR-Bibliothek
+- Hinzufügen des SignalR-Hubs
+- Hinzufügen des Endpunktes für den SignalR-Hub
+- Hinzufügen einer Razor-Kompoente für das Erstellen eines Auftrages
+
+Damit wir Nachrichten versenden uns empfangen können sind zudem folgende Schritte notwendig:
+- Hinzufügen unserer Customization-Bibliotheken aus den Building Blocks
+- Hinzufügen und konfigurieren des NServiceeBus-Endpunkts
+
+#### Senden eines Kommandos
+
+Wir beginnen 
+
 1. Mehrere Endpunkte
 1. Veröffentlichen von Ereignissen
 1. Einführung in Sagas
