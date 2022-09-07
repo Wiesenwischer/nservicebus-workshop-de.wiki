@@ -2330,9 +2330,3 @@ endpointConfiguration.LimitMessageProcessingConcurrencyTo(1);
 Dadurch werden die Nachrichten sequentiell  nacheinander abgearbeitet statt parallel.
 
 >WARNUNG: In der Produktivumgebung sollte diese Zeile nicht verwendet werden da dadurch der Nachrichtendurchsatz verschlechtert wird.
-
-### Pipeline-Behaviors
-
-#### Serialization
-#### Logging
-#### Validation
