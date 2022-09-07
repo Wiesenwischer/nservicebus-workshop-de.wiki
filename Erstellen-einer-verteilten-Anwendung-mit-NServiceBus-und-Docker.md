@@ -70,7 +70,7 @@ Nachrichten sind Datenkontrakte (data contracts) und werden somit zwischen versc
 
 Eine Bibliothek für Nachrichten sollte eigenständig sein, sie sollte also nur die Nachrichtenklassen sowie alle unterstützenden Klassen die für die Definition der Nachrichten notwendig sind beinhalten. Dies umfasst z.B. Enumerationen die in den Nachrichten der Bibliothek verwendet werden.
 
-Wir verzichten deshalb auch auf die Verwendung von Marker-Interfaces - wie im ersten Teil kurz erklärt - sondern verwenden für die Konfiguration der Nachrichtenarten auf das Feature diese mittels Konventionen definieren zu können. 
+Wir verzichten deshalb auch auf die Verwendung von Marker-Interfaces - wie im ersten Teil kurz erklärt - und verwenden für die Konfiguration der Nachrichtenarten das Feature diese mittels Konventionen definieren zu können. 
 
 
 ## Mehrere Endpunkte
