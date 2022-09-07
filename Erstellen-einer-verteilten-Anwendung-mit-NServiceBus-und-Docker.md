@@ -177,7 +177,9 @@ Dazu verwenden wir unsere Vorlage.
 ````
 dotnet new nsbendpoint-docker -p Sales.Ordering
 ````
+1. Hinzufügen des Projektes zur Projektmappe
 1. Hinzufügen einer Referenz auf `Sales.Messages`, um Zugriff auf unsere Nachricht `PlaceOrder` zu bekommen.
+
 ### Erstellen eines Handlers 
 1. Anpassen des Schemas auf 'Sales'
 1. Anpassen des Endpunktnamens auf 'Ordering'
