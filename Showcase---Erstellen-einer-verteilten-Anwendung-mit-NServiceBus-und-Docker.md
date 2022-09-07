@@ -50,11 +50,17 @@ Alternativ kann aber auch aus dem Repository der Stand mit dem Tag `showcase-sta
 
 ### Was sind Nachrichten
 
+Eine Nachricht ist eine Sammlung von Daten die für die Kommunikation zwischen zwei Endpunkten in eine Richtung (one-way) gesendet wird.
+Nachrichten im NServiceBus-Framework werden als einfache (POCO) Klassen definiert.
+Wir behandeln zunächst die Nachrichtenart: Kommandos (commands).
+Später behandeln wir das [Publizieren von Ereignissen](#publizieren-von-ereignissen) (events).
+
 ### Organisieren von Nachrichten
+
 
 ## Mehrere Endpunkte
 
-## Veröffentlichen von Ereignissen
+## Publizieren von Ereignissen
 
 ## Einführung in Sagas
 
