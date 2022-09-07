@@ -128,9 +128,10 @@ public async Task PlaceOrder(Product product)
         _logger.LogError(e, "Error sending command '{CommandName}'", nameof(PlaceOrder));
         throw;
     }
-}````
+}
+````
 
-Wenn wir jetzt den Code ausführen werden wir feststellen, das das Senden der Nachricht eine Exception auslöst.
+Wenn wir jetzt den Code ausführen, werden wir feststellen, dads das Senden der Nachricht eine Exception auslöst.
 Das hat zu diesem Zeitpunkt zwei Gründe:
 1. Wir haben für das Kommando `PlaceOrder` noch kein Ziel konfiguriert
 2. Es existieren die Nachrichtentabellen des Zielendpunktes noch nicht
@@ -143,18 +144,18 @@ Dem zweiten Punkt widmen wir uns in [Empfangen und Verarbeiten von Nachrichten](
 Wir haben die Konfiguration des Routings für den  Zielendpunkt in der Erstellung unserer Vorlage entsprechend vorbereitet.
 Um das Ziel sowie das dazugehörige Schema zu definieren passen wir entsprechend in der `Program.cs` die Anweisung `UseSqlServer` an:
 ````csharp
-        .UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
-            schemaName: ContextName,
-            routing =>
-            {
-                // Here we configure our message routing
-                routing.RouteToEndpoint(typeof(PlaceOrder), "Ordering");
-            },
-            endpointToSchemaMappings: new Dictionary<string, string>()
-            {
-                // Here we configure our endpoint schema mappings
-                { "Ordering", "Sales" },
-            });
+.UseSqlServer(configuration.GetConnectionString(TransportConnectionStringName),
+    schemaName: ContextName,
+    routing =>
+    {
+        // Here we configure our message routing
+        routing.RouteToEndpoint(typeof(PlaceOrder), "Ordering");
+    },
+    endpointToSchemaMappings: new Dictionary<string, string>()
+    {
+        // Here we configure our endpoint schema mappings
+        { "Ordering", "Sales" },
+    });
 ````
 
 ## Empfangen und Verarbeiten von Nachrichten
