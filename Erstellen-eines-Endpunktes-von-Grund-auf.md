@@ -274,7 +274,7 @@ Um den SQL-Server als Persistenz zu verwenden müssen wir zunächst das entsprec
 Bevor wir jedoch das Paket für die Persistenz hinzufügen, stellen wir sicher, das für das Paket 'Newtonsoft.Json' die passende Version verwendet wird.
 Dazu referenzieren wir 'Newtonsoft.Json' direkt im Projekt.
 
-> Anmerkung: Dies ist notwendig, da die unterschiedlichen Pakete je nach Version eine unterschiedliche Version von 'Newtonsoft.Json' verwenden (können) 
+> Anmerkung: Dies ist notwendig, da die unterschiedlichen Pakete je nach Version eine unterschiedliche Version von 'Newtonsoft.Json' verwenden (können). In diesem Zusammenhang macht es auch Sinn, die verwendeten Pakete (insbesondere die in dieser Anleitung verwendeten Versionen) auf neuere Versionen zu überprüfen um eventuelle Versionskonflikte zu lösen.
 
 Dazu führen wir die folgenden Befehle in der Package-Manager-Konsole aus:
 ````
