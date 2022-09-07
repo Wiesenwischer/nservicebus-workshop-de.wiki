@@ -39,7 +39,7 @@ Um unseren Webshop (und somit unsere Client UI) zu erstellen sind zunächst folg
 - Hinzufügen einer Razor-Komponente für das Erstellen eines Auftrages
 
 Damit wir Nachrichten versenden uns empfangen können sind zudem folgende Schritte notwendig:
-- Hinzufügen unserer Customization-Bibliotheken aus den Building Blocks
+- Hinzufügen der Customization-Bibliotheken (verfpgbar auf [nuget](https://www.nuget.org/profiles/Wiesenwischer)
 - Hinzufügen und konfigurieren des NServiceeBus-Endpunkts
 - Hinzufügen der Docker-Unterstützung
 
@@ -179,10 +179,11 @@ dotnet new nsbendpoint-docker -p Sales.Ordering
 ````
 1. Hinzufügen des Projektes zur Projektmappe
 1. Hinzufügen einer Referenz auf `Sales.Messages`, um Zugriff auf unsere Nachricht `PlaceOrder` zu bekommen.
-
-### Erstellen eines Handlers 
 1. Anpassen des Schemas auf 'Sales'
 1. Anpassen des Endpunktnamens auf 'Ordering'
+1. Hinzufügen zur Container-Orchestriering (docker-compose)
+
+### Erstellen eines Handlers 
 
 Nachdem wir den neuen Endpunkt erstellt haben, können wir jetzt dem Projekt einen Handler für unser Kommando hinzufügen.
 
