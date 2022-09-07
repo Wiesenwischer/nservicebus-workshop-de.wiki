@@ -45,6 +45,9 @@ Damit wir Nachrichten versenden uns empfangen können sind zudem folgende Schrit
 - Hinzufügen und konfigurieren des NServiceeBus-Endpunkts
 - Hinzufügen der Docker-Unterstützung
 
+Die o.a. Schritte können Schritt-für-Schritt durchgeführt werden. Ein Link dazu ist unter [Weiterführende Links)(#weiterführende-links) zu finden.
+Alternativ kann aber auch aus dem Repository der Stand mit dem Tag `showcase-starting-point` ausgecheckt werden. Dieser enthält die o.a. Schritte bereits.
+
 #### Senden eines Kommandos
 
 Wir beginnen 
@@ -54,5 +57,6 @@ Wir beginnen
 1. Einführung in Sagas
     1. Timeouts
 
+## Weiterführende Links
 
 
