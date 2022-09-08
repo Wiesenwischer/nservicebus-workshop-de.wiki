@@ -1,5 +1,5 @@
 ## Einleitung
-Nachdem wir in [Erstellen eines Endpunktes von Grund auf](https://github.com/Wiesenwischer/nservicebus-workshop-de/wiki/Erstellen-eines-Endpunktes-von-Grund-auf) das Verständnis aufgebaut und die Grundlage für einen produktionsreifen Endpunkt geschaffen haben, beginnen wir jetzt mit der Erstellung eines verteilten Systems mit mehreren Endpunkten und setzten dabei auf eine nachrichtenbasierte Kommunikation zwischen diesen.
+Nachdem wir in [Erstellen eines Endpunktes von Grund auf](https://github.com/Wiesenwischer/nservicebus-workshop-de/wiki/Erstellen-eines-Endpunktes-von-Grund-auf) das Verständnis aufgebaut und die Grundlage für einen produktionsreifen Endpunkt geschaffen haben, beginnen wir jetzt mit der Erstellung eines verteilten Systems mit mehreren Endpunkten und setzen dabei auf eine nachrichtenbasierte Kommunikation zwischen diesen.
 Dabei greifen wir auf Vorlagen aus dem Paket [WiesenwischerTemplates](https://www.nuget.org/packages/WiesenwischerTemplates) zurück. Das Paket beinhaltet neben den bereits erwähnten Vorlagen aus der Einführung auch eine Vorlage für einen Endpunkt, der auf die dort beschriebene Schritte aufsetzt.
 Mit den verschieden Vorlagen aus dem Paket können wir uns voll auf die Implementierung der fachlichen Anforderungen konzentrieren und bauen dabei auf eine produktionsreife Infrastruktur auf.
 
@@ -39,7 +39,7 @@ Um unseren Webshop (und somit unsere Client UI) zu erstellen sind zunächst folg
 - Hinzufügen einer Razor-Komponente für das Erstellen eines Auftrages
 
 Damit wir Nachrichten versenden uns empfangen können sind zudem folgende Schritte notwendig:
-- Hinzufügen der Customization-Bibliotheken (verfpgbar auf [nuget](https://www.nuget.org/profiles/Wiesenwischer)
+- Hinzufügen der Customization-Bibliotheken (verfügbar auf [nuget](https://www.nuget.org/profiles/Wiesenwischer)
 - Hinzufügen und konfigurieren des NServiceeBus-Endpunkts
 - Hinzufügen der Docker-Unterstützung
 
@@ -77,7 +77,7 @@ Wir verzichten deshalb auch auf die Verwendung von Marker-Interfaces - wie im er
 
 Wie erzeugen zunächst eine Nachrichten-Assembly die die Nachrichten für `Sales`enthält.
 
-1. Erzeugen der Projektmappe (Solution) unter `Sales` ein neues Projekt erzeugen undKlassenbibliothek (Class Library project) wählen.
+1. Erzeugen der Projektmappe (Solution) unter `Sales` ein neues Projekt erzeugen und Klassenbibliothek (Class Library project) wählen.
 1. Als Namen `Sales.Messages' vergeben.
 1. Die automatisch erstellte Datei `Class1.cs` aus dem Projekt entfernen.
 1. Im Projekt `Sales.ECommerce` eine Referenz auf `Sales.Messages` hinzufügen.
@@ -100,7 +100,7 @@ namespace Sales.Messages.Commands
 ### Senden der Nachricht
 
 Im Projekt `Sales.ECommerce` wird bereits ein NServiceBUs-Endpunkt entprechend konfiguriert. Der Aufruf der Methode `UseNServiceBus` führt dazu, das neben dem Hochfahren des Endpunktes die Instanz auch im Container als Typ `IMessageSession` registriert wird.
-Über dieser Interface können wir u.a. Nachrichten versenden.
+Über dieses Interface können wir u.a. Nachrichten versenden.
 Dazu definieren wir einfach eine Abhängigkeit in `ProductsHub` indem wir hier entsprechend den Konstruktor definieren:
 ````csharp
 public ProductsHub(IMessageSession messageSession, ILogger<ProductsHub> logger)
@@ -109,7 +109,7 @@ public ProductsHub(IMessageSession messageSession, ILogger<ProductsHub> logger)
     _logger = logger;
 }
 ````
-> Anmerkung: Um Log-Einträge im Hub einzubauen  erwarten wir auch eine entsprechende Logger-Instanz.
+> Anmerkung: Um Log-Einträge im Hub einzubauen erwarten wir auch eine entsprechende Logger-Instanz.
 
 Über die in der Klasse zwischengespeicherte Instanz können wir jetzt unser Kommando versenden. Wir implementieren dazu die Methode `PlaceOrder' wie folgt:
 ````csharp
@@ -134,7 +134,7 @@ public async Task PlaceOrder(Product product)
 }
 ````
 
-Wenn wir jetzt den Code ausführen, werden wir feststellen, dads das Senden der Nachricht eine Exception auslöst.
+Wenn wir jetzt den Code ausführen, werden wir feststellen, dass das Senden der Nachricht eine Exception auslöst.
 Das hat zu diesem Zeitpunkt zwei Gründe:
 1. Wir haben für das Kommando `PlaceOrder` noch kein Ziel konfiguriert
 2. Es existieren die Nachrichtentabellen des Zielendpunktes noch nicht
@@ -220,7 +220,7 @@ public class PlaceOrderHandler :
 Ein Ereignis (event) ist eine weitere Nachrichtenart die an einen oder mehrere Empfänger publiziert wird. Im Gegensatz zu einem Kommando (command), das nur an einen Empfänger gesendet wird.
 Die Erstellung eines Ereignisses sowie die Behandlung erfolgt genauso wie bei einem Kommando.
 
-### Erstellen eines Eregnisse
+### Erstellen eines Ereignisses
 
 Wir erstellen unser erstes Ereignis im Order `Events`.
 ````csharp
@@ -481,7 +481,7 @@ protected override void ConfigureHowToFindSaga(SagaPropertyMapper<GracePeriodSta
    throw new NotImplementedException();
 }
 ````
-Dabei belessen wir es erstmal und schauen uns zunächst an, wie denn Sagas gestartet werden.
+Dabei belassen wir es erstmal und schauen uns zunächst an, wie denn Sagas gestartet werden.
 
 ### Wie werden Sagas initiiert bzw. gestartet?
 
@@ -694,7 +694,7 @@ namespace Sales.Ordering.Application.Sagas
         }
     }
 }
-```
+`````
 
 ## Weiterführende Links
 - [Use ASP.NET Core SignalR with Blazor](https://docs.microsoft.com/en-us/aspnet/core/blazor/tutorials/signalr-blazor?view=aspnetcore-6.0&tabs=visual-studio&pivots=server)
